@@ -185,7 +185,10 @@ addEventListener('error', function (e) { var t = e.target;
   body.implant .consult-only, body:not(.implant) .cfg-only { display: none !important; }
   body.implant #v-cave .sol, body.implant .v3 canvas { outline: 2px dashed #c9a227; outline-offset: -2px; }
   #btnReglages { order: 9; display: flex; align-items: center; gap: 6px; border: 0; background: none; color: var(--muted); padding: 6px; }
-  #btnReglages svg { width: 22px; height: 22px; }
+  #btnReglages svg, #btnPick svg { width: 22px; height: 22px; }
+  #btnPick { order: 8; position: relative; border: 0; background: none; color: var(--muted); padding: 6px; }
+  #btnPick .badge { position: absolute; top: 0; right: -2px; }
+  body.vue-pick #btnPick { color: var(--accent); }
   #btnReglages:hover, body.implant #btnReglages, body.vue-data #btnReglages { color: var(--accent); }
   header { position: relative; }
   #menuReglages { position: absolute; right: 12px; top: calc(100% - 4px); z-index: 45; display: flex; flex-direction: column; min-width: 230px; background: var(--card);
@@ -202,7 +205,7 @@ addEventListener('error', function (e) { var t = e.target;
   body.version-famille .que-famille { display: block !important; }
   label.btn { font-variant: normal; text-transform: none; letter-spacing: normal; font-size: inherit; display: inline-flex; align-items: center; }   /* « Importer JSON/CSV » : même style que les boutons */
   #btnReglages span { display: none; }   /* icône seule (infobulle « Construction de la cave ») : avec le libellé, l'en-tête passait sur deux lignes */
-  @media (max-width: 640px) { header h1 { margin-right: auto; } }
+  @media (max-width: 640px) { header h1 { margin-right: auto; } header { gap: 6px; } #btnReglages, #btnPick { padding: 6px 4px; } }   /* téléphone : logo, compte, prélèvement et roue sur une ligne */
   .resume-ray { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--line); }
   .resume-ray .barre { flex: 1; height: 6px; border-radius: 3px; background: #eee3e6; overflow: hidden; }
   .resume-ray .barre i { display: block; height: 100%; background: var(--accent); }
@@ -252,7 +255,8 @@ addEventListener('error', function (e) { var t = e.target;
   nav button { color: var(--muted); opacity: 1; border-radius: 0; letter-spacing: .02em; }
   nav button.on, nav button:hover { background: none; color: var(--accent); box-shadow: inset 0 -1.5px 0 var(--accent); }
   nav .badge { background: var(--accent); color: #fff; }
-  .nav-ajout, .nav-plus { display: none; }
+  .nav-ajout, .tel-seul { display: none; }
+  header h1 { cursor: pointer; }
   h2, h3, .f-titre h2, dialog h2 { font-family: var(--serif); font-weight: 500; letter-spacing: .01em; }
   h2 { font-size: 21px; } h3 { font-size: 17px; }
   .card, table, .f-bloc, .f-chiffres div, .sol { background: var(--card); border: .5px solid var(--line); border-radius: 2px; box-shadow: inset 0 0 0 3px var(--card), inset 0 0 0 3.5px #ece1cf; }
@@ -277,7 +281,8 @@ addEventListener('error', function (e) { var t = e.target;
   .pf-ico { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; color: #1a1110; background: var(--laiton, #c9a35b); box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 2px 5px rgba(0,0,0,.35); }
   .pf-ico svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; }
   .btn-fichier input { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; }   /* le vrai champ, invisible, couvre le bouton : iOS ouvre bien l'appareil photo */
-  .plus-details { margin-top: 12px; } .plus-details summary { cursor: pointer; padding: 8px 0; color: var(--muted); } .plus-details .fgrid { margin-top: 6px; }
+  /* formulaire du vin : le libellé en haut, le champ aligné en bas, même si un libellé passe sur deux lignes */
+  .fvin > label { display: flex; flex-direction: column; justify-content: flex-end; }
   /* accords : familles en tuiles, plats en grandes pastilles, réponse en cartes de bouteilles */
   .familles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
   .familles button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 112px; padding: 14px 10px; font-size: 15px; line-height: 1.25; text-align: center; border-radius: 16px; }
@@ -333,22 +338,18 @@ addEventListener('error', function (e) { var t = e.target;
     nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; flex-wrap: wrap; gap: 0; align-items: flex-end; justify-content: space-around;
           background: rgba(244,237,225,.97); border-top: .5px solid var(--or2); padding: 4px 6px calc(6px + env(safe-area-inset-bottom)); backdrop-filter: blur(12px); }
     nav button { display: none; box-shadow: none !important; }
-    nav button[data-v=cave], nav button[data-v=vins], nav button[data-v=accords], .nav-plus { display: flex; order: 2; flex-direction: column; align-items: center; gap: 3px; width: 20%; padding: 6px 0; font-size: 11px; font-variant: small-caps; text-transform: lowercase; letter-spacing: .1em; }
-    nav button[data-v=cave] { order: 1; } nav button[data-v=vins] { order: 2; } .nav-ajout { order: 3; } nav button[data-v=accords] { order: 4; } .nav-plus { order: 5; }
-    nav button[data-v=cave]::before, nav button[data-v=vins]::before, nav button[data-v=accords]::before, .nav-plus::before { content: ""; width: 24px; height: 24px; background: currentColor;
+    nav button[data-v=dash], nav button[data-v=cave], nav button[data-v=vins], nav button[data-v=accords] { display: flex; order: 2; flex-direction: column; align-items: center; gap: 3px; width: 20%; padding: 6px 0; font-size: 11px; font-variant: small-caps; text-transform: lowercase; letter-spacing: .1em; }
+    nav button[data-v=dash] { order: 1; font-size: 0; } nav button[data-v=dash]::after { content: "Accueil"; font-size: 11px; } nav button[data-v=cave] { order: 2; } .nav-ajout { order: 3; } nav button[data-v=vins] { order: 4; } nav button[data-v=accords] { order: 5; }
+    nav button[data-v=dash]::before, nav button[data-v=cave]::before, nav button[data-v=vins]::before, nav button[data-v=accords]::before { content: ""; width: 24px; height: 24px; background: currentColor;
           -webkit-mask: var(--ic) center / contain no-repeat; mask: var(--ic) center / contain no-repeat; }
     nav button[data-v=cave] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.4'%3E%3Cpath d='M3 21V10a9 9 0 0 1 18 0v11'/%3E%3Cpath d='M7 21v-9h10v9M7 15h10M7 18h10'/%3E%3C/svg%3E"); }
     nav button[data-v=vins] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.4'%3E%3Cpath d='M10 2.5h4v5.5c0 1.2 3.5 2.2 3.5 5.5v8h-11v-8c0-3.3 3.5-4.3 3.5-5.5z'/%3E%3Cpath d='M6.5 14.5h11'/%3E%3C/svg%3E"); }
     nav button[data-v=accords] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.4'%3E%3Cpath d='M7 3v7a2.5 2.5 0 0 0 5 0V3M9.5 3v18M17 3c-2.2 2.4-2.2 7.6 0 9.5V21'/%3E%3C/svg%3E"); }
-    .nav-plus { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.4'%3E%3Ccircle cx='12' cy='12' r='8.5'/%3E%3Ccircle cx='8' cy='12' r='.6'/%3E%3Ccircle cx='12' cy='12' r='.6'/%3E%3Ccircle cx='16' cy='12' r='.6'/%3E%3C/svg%3E"); border: 0; }
+    nav button[data-v=dash] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.4'%3E%3Cpath d='M3.5 11L12 3.5l8.5 7.5'/%3E%3Cpath d='M5.5 9.5V20.5h13V9.5M10 20.5v-6h4v6'/%3E%3C/svg%3E"); }
+    .tel-seul { display: revert; }
     nav button.on { color: var(--accent); }
     .nav-ajout { display: block; width: 20%; border: 0; background: none; padding: 0; height: 52px; }
     .nav-ajout svg { width: 60px; height: 60px; margin-top: -22px; filter: drop-shadow(0 6px 10px rgba(109,26,52,.35)); }
-    /* « Plus » : les autres onglets s'ouvrent en grille au-dessus de la barre */
-    nav.ouvert { box-shadow: 0 -20px 40px rgba(40,20,10,.25); }
-    nav.ouvert button[data-v] { display: flex; }
-    nav.ouvert button[data-v]:not([data-v=cave]):not([data-v=vins]):not([data-v=accords]) { order: 0; width: 25%; align-self: stretch; align-items: center; justify-content: center; padding: 14px 2px; font-size: 14px; text-align: center; border-bottom: .5px solid var(--line); }
-    nav.ouvert .nav-plus { color: var(--accent); }
     /* listes en cartes : une étiquette par ligne au lieu d'un tableau trop large */
     #liste table, #reco table, #histo table { border: 0; background: none; box-shadow: none; }
     #liste thead, #reco thead, #histo thead { display: none; }
@@ -478,6 +479,20 @@ addEventListener('error', function (e) { var t = e.target;
     dialog form > .row:last-child { position: sticky; bottom: 0; z-index: 4; margin: 14px -20px -20px; padding: 10px 20px calc(10px + env(safe-area-inset-bottom));
       background: #1d1412; border-top: 1px solid var(--line); }
     dialog.fiche .f-tete .ferme { display: none; }
+    /* formulaire du vin sur téléphone (Félix, 28/12/2026) : grille de 6 colonnes, champs de 44 px (doigt), texte de 16 px (sinon iOS zoome), marges réduites */
+    #frm { padding: 12px 14px 14px; }
+    #frm h2 { margin: 4px 0 8px; font-size: 22px; }
+    #frm > .row:last-child { margin: 10px -14px -14px; padding: 8px 14px calc(8px + env(safe-area-inset-bottom)); }
+    .fvin { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px 8px; }
+    .fvin > * { grid-column: span 6; min-width: 0; }
+    .fvin > .c2 { grid-column: span 2; } .fvin > .c3, .fvin > label:has(> input[name=boireDe]), .fvin > label:has(> input[name=boireJusque]), .fvin > label:has(> input[name=gardeMin]), .fvin > label:has(> input[name=gardeMax]) { grid-column: span 3; } .fvin > .c4 { grid-column: span 4; }
+    .fvin > label { font-size: 11px; line-height: 1.25; gap: 3px; }
+    .fvin input:not([type=file]), .fvin select { height: 44px; min-height: 44px; font-size: 16px; padding: 8px 10px; width: 100%; box-sizing: border-box; }
+    .fvin select { padding: 0 22px 0 10px; line-height: 42px; }
+    .fvin textarea { font-size: 16px; }
+    .fvin input[type=date] { padding: 8px 6px; }
+    /* clavier ouvert : la fenêtre se cale sur la partie visible, « Enregistrer » reste au-dessus du clavier (calerFenetre) */
+    body.clavier-dlg dialog[open] { inset: auto 0; top: var(--vvt, 0); height: var(--vvh, 100%); }
   }
   /* fiche du vin : la bouteille posée sur une étagère de verre */
   dialog.fiche { background: #1a1110; }
@@ -549,9 +564,6 @@ addEventListener('error', function (e) { var t = e.target;
     /* sous la barre flottante, un voile : le contenu ne réapparaît pas entre la barre et le bas de l'écran (hors 3D plein écran) */
     body:not(.cave3d)::after { content: ""; position: fixed; left: 0; right: 0; bottom: 0; height: calc(96px + env(safe-area-inset-bottom)); z-index: 39; pointer-events: none;
       background: linear-gradient(to bottom, rgba(20,13,12,0), rgba(20,13,12,.96) 45%); }
-    nav.ouvert { box-shadow: 0 -10px 50px rgba(0,0,0,.6); }
-    nav.ouvert button[data-v]:not([data-v=cave]):not([data-v=vins]):not([data-v=accords]) { color: var(--ink); border-bottom-color: var(--line); }
-    nav.ouvert .nav-plus { color: var(--or); }
     .nav-ajout svg { filter: drop-shadow(0 8px 14px rgba(0,0,0,.6)); }
     body.cave3d .v3-bulle { bottom: calc(96px + env(safe-area-inset-bottom)); }
     body.cave3d.feuille-infos #caveCote, body.cave3d.feuille-ranger #caveCote { bottom: calc(86px + env(safe-area-inset-bottom)); border-top-color: var(--verre-haut); }
@@ -638,10 +650,10 @@ addEventListener('error', function (e) { var t = e.target;
     <button data-v="accords">Accords</button>
     <button data-v="histo">Historique</button>
     <button data-a="ajout" class="nav-ajout" aria-label="Ajouter un vin"><svg viewBox="0 0 58 58" aria-hidden="true"><path d="M57.8 29L54.5 34.8L53.9 41L51.5 47L46.2 50.6L40.4 52.6L35.4 57.1L29 55.2L22.9 55.9L16.5 54.9L11.8 50.6L8.5 45.3L3.1 41.5L3.5 34.8L1.4 29L.9 22.6L4.1 17L8.5 12.7L11 6.5L17.6 5.4L22.9 2.1L29 .2L35.1 2.1L40.4 5.4L47 6.5L49.5 12.7L53.9 17L57.1 22.6Z" fill="#7a1f3d" stroke="#7a1f3d" stroke-width="2.5" stroke-linejoin="round"/><circle cx="29" cy="29" r="19" fill="none" stroke="#5c142c" stroke-width="1.2"/><circle cx="29" cy="29" r="16.5" fill="none" stroke="#9a3b5a" stroke-width=".6"/><path d="M29 20v18M20 29h18" stroke="#f1d9c4" stroke-width="2.4" stroke-linecap="round"/></svg></button>
-    <button data-a="plus" class="nav-plus">Plus</button>
   </nav>
+  <button id="btnPick" class="tel-seul" type="button" data-aller="pick" aria-label="Prélèvement"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3.5 9.5h17l-1.8 10h-13.4z"/><path d="M8 9.5l3-5M16 9.5l-3-5M9 13v3.5M12 13v3.5M15 13v3.5"/></svg><span class="badge badge-pick" hidden></span></button>
   <button id="btnReglages" type="button" title="Réglages" aria-label="Réglages" aria-haspopup="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Réglages</span></button>
-  <div id="menuReglages" hidden><button data-r="implant">Construction de la cave</button><button data-r="data" class="sauf-famille">Données et sauvegarde</button><button data-r="data" class="que-famille">À propos et sources</button></div>
+  <div id="menuReglages" hidden><button data-r="inv" class="tel-seul">Inventaire</button><button data-r="implant">Construction de la cave</button><button data-r="data" class="sauf-famille">Données et sauvegarde</button><button data-r="data" class="que-famille">À propos et sources</button></div>
 </header>
 
 <main>
@@ -669,6 +681,7 @@ addEventListener('error', function (e) { var t = e.target;
   <section id="v-vins">
     <div class="row" style="margin-bottom:12px">
       <button class="primary" id="btnAjout">+ Ajouter un vin</button>
+      <button class="tel-seul" data-aller="histo">Historique</button>
       <input id="q" placeholder="Rechercher (nom, domaine, appellation, cépage…)" style="max-width:320px">
       <select id="fCouleur" style="max-width:160px"><option value="">Toutes couleurs</option></select>
       <select id="fPhase" style="max-width:160px"><option value="">Toutes phases</option></select>
@@ -746,6 +759,7 @@ addEventListener('error', function (e) { var t = e.target;
   <!-- HISTORIQUE -->
   <section id="v-histo">
     <div class="row" style="margin-bottom:12px">
+      <button class="tel-seul" data-aller="vins">← Mes vins</button>
       <select id="hType" style="max-width:220px"><option value="">Tous les mouvements</option><option value="sortie">Sorties et dégustations</option><option value="entree">Entrées</option></select>
     </div>
     <div id="histo"></div>
@@ -786,35 +800,34 @@ addEventListener('error', function (e) { var t = e.target;
     </div>
     <div id="catChoix" class="cat-choix" hidden></div>
     <input type="hidden" name="lienWiki"><input type="hidden" name="lienSite"><input type="hidden" name="accords"><input type="hidden" name="degre"><input type="hidden" name="corps"><input type="hidden" name="acidite"><input type="hidden" name="noteCommu"><input type="hidden" name="nbAvis">
-    <div class="fgrid">
+    <!-- fiche complète d'emblée (Félix, 28/12/2026 : « enlève le masquage des plus de détails… sans faire 50 scroll ») : plus rien de replié ;
+         sur téléphone, champs courts à deux ou trois par ligne (grille de 6, classes c2/c3/c4), libellés courts, champs longs en dernier -->
+    <div class="fgrid fvin">
       <label class="wide">Nom du vin *<input name="nom" required autocomplete="off"></label>
-      <!-- l'essentiel d'abord (Félix, 20/12/2026 : formulaire réduit aux données clés) ; le reste est replié dans « Plus de détails » -->
-      <label>Millésime<input name="millesime" type="number" min="1900" max="2100" inputmode="numeric"></label>
-      <!-- pas de couleur par défaut (21/12/2026) : un Bourgogne blanc lu sur l'étiquette partait en rouge sans que personne l'ait choisi -->
-      <label>Couleur *<select name="couleur" required></select></label>
-      <label>Quantité *<input name="quantite" type="number" min="0" value="1" required inputmode="numeric"></label>
+      <label class="c2">Millésime<input name="millesime" type="number" min="1900" max="2100" inputmode="numeric"></label>
+      <label class="c2">Quantité *<input name="quantite" type="number" min="0" value="1" required inputmode="numeric"></label>
       <!-- format visible (Félix, 20/12/2026 : « ranger des formats de bouteilles différents ») ; les valeurs enregistrées restent celles d'avant -->
-      <label>Format<select name="format"><option value="75 cl">Bouteille (75 cl)</option><option value="37,5 cl">Demi-bouteille (37,5 cl)</option><option value="150 cl (magnum)">Magnum (1,5 L)</option><option value="300 cl">Jéroboam (3 L)</option><option value="600 cl">Mathusalem (6 L)</option></select></label>
-      <label>Prix d'achat unitaire (€)<input name="prixAchat" type="number" min="0" step="0.01" inputmode="decimal"></label>
+      <label class="c2">Format<select name="format"><option value="75 cl">75 cl</option><option value="37,5 cl">37,5 cl</option><option value="150 cl (magnum)">Magnum 1,5 L</option><option value="300 cl">Jéroboam 3 L</option><option value="600 cl">Mathusalem 6 L</option></select></label>
+      <!-- pas de couleur par défaut (21/12/2026) : un Bourgogne blanc lu sur l'étiquette partait en rouge sans que personne l'ait choisi -->
+      <label class="c2">Couleur *<select name="couleur" required></select></label>
+      <label class="c2">Prix achat €<input name="prixAchat" type="number" min="0" step="0.01" inputmode="decimal"></label>
+      <label class="c2">Valeur €<input name="valeur" type="number" min="0" step="0.01" inputmode="decimal"></label>
+      <label class="c3">Domaine<input name="domaine" list="dl-domaine"></label>
+      <label class="c3">Appellation<input name="appellation" list="dl-appellation"></label>
+      <label class="c4">Région<input name="region" list="dl-region"></label>
+      <label class="c2">Pays<input name="pays" value="France"></label>
+      <label class="wide">Cépages<input name="cepages" list="dl-cepages" placeholder="séparés par des virgules"></label>
+      <label>À boire à partir de (année)<input name="boireDe" type="number" min="1900" max="2200" placeholder="ex. 2026"></label>
+      <label>Jusqu'à (année)<input name="boireJusque" type="number" min="1900" max="2200" placeholder="ex. 2040"></label>
+      <input type="hidden" name="gardeSource"><input type="hidden" name="gardeLien">
+      <label class="c3">Acheté le<input name="dateAchat" type="date"></label>
+      <label class="c3">Fournisseur<input name="fournisseur" list="dl-fournisseur"></label>
       <!-- une seule commande photo : à l'ajout, « Photographier l'étiquette » (etiquette.js) la prend et remplit photoTmp ; ce bouton sert à modifier ou changer la photo -->
       <div class="wide photo-champ"><img id="photoPrev" class="photo-prev" alt="" hidden>
         <label class="btn-fichier" id="photoBtn"><input type="file" id="photoIn" accept="image/*" capture="environment"><span class="pf-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3.5 8.6c0-.9.7-1.6 1.6-1.6h2.4l1.4-2.1h6.2L16.5 7h2.4c.9 0 1.6.7 1.6 1.6v8.8c0 .9-.7 1.6-1.6 1.6H5.1c-.9 0-1.6-.7-1.6-1.6z"/><circle cx="12" cy="12.8" r="3.5"/></svg></span><span id="photoTxt">Ajouter une photo</span></label>
         <button type="button" class="link" id="photoSuppr" hidden>Retirer la photo</button></div>
-    </div>
-    <details class="plus-details"><summary>Plus de détails</summary><div class="fgrid">
-      <label>Domaine / Château<input name="domaine" list="dl-domaine"></label>
-      <label>Appellation<input name="appellation" list="dl-appellation"></label>
-      <label>Région<input name="region" list="dl-region"></label>
-      <label>Pays<input name="pays" value="France"></label>
-      <label class="wide">Cépages (séparés par des virgules)<input name="cepages" list="dl-cepages"></label>
-      <label>À boire à partir de (année)<input name="boireDe" type="number" min="1900" max="2200" placeholder="ex. 2026"></label>
-      <label>Jusqu'à (année)<input name="boireJusque" type="number" min="1900" max="2200" placeholder="ex. 2040"></label>
-      <input type="hidden" name="gardeSource"><input type="hidden" name="gardeLien">
-      <label>Valeur estimée unitaire (€)<input name="valeur" type="number" min="0" step="0.01" inputmode="decimal"></label>
-      <label>Date d'achat<input name="dateAchat" type="date"></label>
-      <label>Fournisseur<input name="fournisseur" list="dl-fournisseur"></label>
       <label class="wide">Notes<textarea name="notes" rows="2"></textarea></label>
-    </div></details>
+    </div>
     <p class="hint" id="gardeHint"></p>
     <div id="dlgHisto"></div>
     <div class="row" style="justify-content:flex-end;margin-top:10px">
@@ -1275,16 +1288,16 @@ function noteMoy(v) { const n = degustations(v).map(m => m.note).filter(x => x !
 
 /* ---------- navigation ---------- */
 $('#nav').onclick = e => { const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.a === 'plus') return $('#nav').classList.toggle('ouvert');   // iPhone : les onglets secondaires s'ouvrent au-dessus de la barre
-  $('#nav').classList.remove('ouvert');
   if (b.dataset.a === 'ajout') return $('#btnAjout').click();
   aller(b.dataset.v); };
+document.addEventListener('click', e => { const b = e.target.closest('[data-aller]'); if (b) aller(b.dataset.aller); });
+$('header h1').onclick = () => aller('dash');   // le titre ramène à l'accueil
 function aller(v) {
   vue = v; document.body.classList.remove('cave3d', 'feuille-infos', 'feuille-ranger');   // rCave les remet si besoin
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
   if (v === 'implant' || v === 'cave') { const ch = modeImplant !== (v === 'implant'); modeImplant = v === 'implant'; document.body.classList.toggle('implant', modeImplant);
     if (ch) { compSel = null; deplacement = null; if (typeof terminerAnim3D === 'function' && typeof G3 !== 'undefined' && G3.el) terminerAnim3D(); } }
-  document.body.classList.toggle('vue-data', v === 'data');   // roue crantée en couleur quand on est dans un de ses écrans
+  document.body.classList.toggle('vue-data', v === 'data' || v === 'inv'); document.body.classList.toggle('vue-pick', v === 'pick');   // roue crantée en couleur quand on est dans un de ses écrans
   document.querySelectorAll('main > section').forEach(s => s.classList.toggle('on', s.id === 'v-' + (v === 'implant' ? 'cave' : v)));
   rendre();
 }
@@ -1306,7 +1319,7 @@ function reprendreEcran(o) {
   if (o.fiche && vinById(o.fiche)) voirFiche(o.fiche);
 }
 function rendre() { ({ dash: rDash, vins: rVins, cave: rCave, implant: rCave, pick: rPick, inv: rInv, accords: rAccords, histo: rHisto, data: rData })[vue](); }
-function majBadge() { const n = etat.prelevement.reduce((s, x) => s + x.qte, 0); $('#badgePick').hidden = !n; $('#badgePick').textContent = n; }
+function majBadge() { const n = etat.prelevement.reduce((s, x) => s + x.qte, 0); document.querySelectorAll('.badge-pick, #badgePick').forEach(b => { b.hidden = !n; b.textContent = n; }); }
 
 /* ---------- relevé des prix à la demande (Félix, 20/12/2026 : « je veux un bouton qui lance un scan des prix ») ----------
    supports.js fournit window.demanderReleve() (promesse) et window.RELEVE = { demande, prise, fait, bilan } (dates ISO), et appelle window.majReleve() */
@@ -1690,7 +1703,7 @@ $('#dlg').addEventListener('close', () => { if (retourFiche) { const id = retour
 const CHAMPS_NUM = ['millesime', 'boireDe', 'boireJusque', 'degre', 'corps', 'acidite', 'noteCommu', 'nbAvis', 'quantite', 'prixAchat', 'valeur'];
 const CHAMPS = ['nom', 'domaine', 'appellation', 'region', 'pays', 'couleur', 'millesime', 'cepages', 'boireDe', 'boireJusque', 'gardeSource', 'gardeLien', 'lienWiki', 'lienSite', 'accords', 'degre', 'corps', 'acidite', 'noteCommu', 'nbAvis', 'quantite', 'prixAchat', 'valeur', 'dateAchat', 'fournisseur', 'format', 'notes'];
 const optCouleurs = Object.entries(COULEURS).map(([k, l]) => `<option value="${k}">${l}</option>`).join('');
-$('#frm').couleur.innerHTML = '<option value="" disabled>— à choisir —</option>' + optCouleurs;
+$('#frm').couleur.innerHTML = '<option value="" disabled>Choisir</option>' + optCouleurs;
 $('#fCouleur').innerHTML += optCouleurs;
 $('#fPhase').innerHTML += Object.entries(PHASES).map(([k, l]) => `<option value="${k}">${l}</option>`).join('');
 $('#btnAjout').onclick = () => ouvrirForm(null);
@@ -2029,6 +2042,14 @@ function calerClavier() {
   document.body.style.setProperty('--fq-max', Math.max(120, bas - haut - 8) + 'px');
 }
 if (window.visualViewport) ['resize', 'scroll'].forEach(t => visualViewport.addEventListener(t, calerClavier));
+// formulaire ouvert sur iPhone : le clavier cache le bas de l'écran sans réduire la page ; la fenêtre se cale sur la zone visible, son pied (Enregistrer) reste au-dessus du clavier
+function calerFenetre() {
+  const vv = window.visualViewport; if (!vv) return;
+  const on = telephone.matches && !!document.querySelector('dialog[open]') && innerHeight - (vv.offsetTop + vv.height) > 80;
+  document.body.classList.toggle('clavier-dlg', on); if (!on) return;
+  document.body.style.setProperty('--vvt', vv.offsetTop + 'px'); document.body.style.setProperty('--vvh', vv.height + 'px');
+}
+if (window.visualViewport) ['resize', 'scroll'].forEach(t => visualViewport.addEventListener(t, calerFenetre));
 $('#caveQ').addEventListener('focus', () => setTimeout(calerClavier, 350));   // le clavier met un instant à monter
 $('#caveQ').addEventListener('blur', calerClavier);
 $('#btnReglages').onclick = e => { e.stopPropagation(); $('#menuReglages').hidden = !$('#menuReglages').hidden; };
@@ -2317,6 +2338,18 @@ function panneauRayon(el) {
     sauver(); rCave();
   };
 }
+// corriger la case choisie d'un cran (Félix, 28/12/2026 : sur téléphone les cases sont petites sous le doigt) ; niveau +1 = au-dessus, colonne -1 = à gauche sur les deux faces
+function pasCase(r, face, col, niv) {
+  const b = (t, dc, dn, nom) => { const ok = col + dc >= 1 && col + dc <= r.colonnes && niv + dn >= 1 && niv + dn <= r.niveaux;
+    return `<button class="small" data-pas="${dc},${dn}" ${ok ? '' : 'disabled'} aria-label="${nom}">${t}</button>`; };
+  return `<div class="case-pas" role="group" aria-label="Corriger la case">${b('◀', -1, 0, 'Case à gauche')}${b('▲', 0, 1, 'Case au-dessus')}${b('▼', 0, -1, 'Case en dessous')}${b('▶', 1, 0, 'Case à droite')}</div>`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-pas]'); if (!b || !compSel) return;
+  const [dc, dn] = b.dataset.pas.split(',').map(Number); compSel = { ...compSel, col: compSel.col + dc, niv: compSel.niv + dn };
+  if (typeof G3 !== 'undefined' && G3.el) { if (G3.anim) terminerAnim3D(); if (deuxTemps()) G3.sansCamera = true; }   // la caméra ne bouge pas : seule la case surlignée change
+  rCave();
+});
 function panneauCase(el, occ) {
   panneauCase0(el, occ);
   const det = [...el.querySelectorAll('details')].find(d => d.querySelector('#cfgCase'));
@@ -2386,7 +2419,7 @@ function panneauCase0(el, occ) {
   const r = rayById(rayOuvert), { face, col, niv } = compSel, cfg = cfgCase(r, face, col, niv), cap = capa(cfg);
   if (cfg.type === 'couverte') {   // place prise par une caisse posée : on renvoie à la caisse
     const c = rayById(cfg.par);
-    el.innerHTML = `<h3><span class="code" style="font-size:15px">${esc(codeCase(r, face, col, niv))}</span></h3><p class="hint">Place prise par la caisse ${esc(c.code)}${texteCouv(c)}.<br><button class="small primary" id="voirCaisse">Caisse ${esc(c.code)}</button></p>`;
+    el.innerHTML = `<h3><span class="code" style="font-size:15px">${esc(codeCase(r, face, col, niv))}</span></h3><p class="hint">Place prise par la caisse ${esc(c.code)}${texteCouv(c)}.<br><button class="small primary" id="voirCaisse">Caisse ${esc(c.code)}</button></p>${pasCase(r, face, col, niv)}`;
     $('#voirCaisse').onclick = () => { rayOuvert = null; compSel = null; raySel = c.id; rCave(); };
     return;
   }
@@ -2417,7 +2450,7 @@ function panneauCase0(el, occ) {
         <div class="row" style="gap:6px">${Object.entries(CAISSES).map(([k, f]) => `<button class="small" data-caisse="${k}">📦 ${f.nom}</button>`).join('')}</div>` : ''}</details>`;
   if (!document.body.classList.contains('implant')) {   // Ma cave (Félix, 20/12/2026 : « simple, clair, précis, pas de blabla ») : l'adresse, ce qu'il y a dedans, les gestes
     const nb = cont.length, plusieurs = cap > 1;
-    h = `<div class="case-tete"><span class="code">${esc(codeCase(r, face, col, niv))}</span><span>${nb ? (plusieurs ? `${nb} / ${cap} bouteilles` : '1 bouteille') :plusieurs ? 'Vide · ' + cap + ' places' : 'Vide'}</span></div>`;
+    h = `<div class="case-tete"><span class="code">${esc(codeCase(r, face, col, niv))}</span><span>${nb ? (plusieurs ? `${nb} / ${cap} bouteilles` : '1 bouteille') :plusieurs ? 'Vide · ' + cap + ' places' : 'Vide'}</span></div>${pasCase(r, face, col, niv)}`;
     if (deplacement) h += `<p><button class="primary" id="deposer" ${lib.length ? '' : 'disabled'}>Déposer ici</button> ${lib.length ? '' : '<span class="muted">case pleine</span>'}</p>`;
     h += Object.entries(grp).map(([id, ps]) => { const v = vinById(id), pl = cfg.type !== 'casier' ? ps.map(p => libPos(cfg, p.pos)).filter(Boolean).join(', ') : '';
       return `<div class="case-vin"><div class="res-titre">${dot(v.couleur)}${lienVin(v)}${ps.length > 1 ? '<span>&nbsp;×' + ps.length + '</span>' : ''}</div>${pl ? `<span class="muted">${esc(pl)}</span>` : ''}
@@ -2697,11 +2730,7 @@ function init3D() {
       <span style="flex:1"></span><button data-v3="amb" class="cfg-only">🎨 Ambiance</button><label class="v3-anim consult-only">Animation <select id="v3anim"><option value="pivoter">Sortir et présenter l'étiquette</option><option value="glisser">Glisser hors du casier</option><option value="aucune">Aucune</option></select></label></div>
     <div class="v3-aide">Glisser : tourner · Clic droit ou Maj + glisser : se déplacer · Molette : zoom · Clic : rayonnage, case ou bouteille</div>
     <div class="v3-bulle" id="v3bulle" hidden></div><div class="v3-amb" id="v3amb" hidden></div>`;
-  const ren = new T.WebGLRenderer({ antialias: true, alpha: true });   // fond transparent : autour de la pièce, on voit le fond CSS de .v3
-  ren.setPixelRatio(Math.min(devicePixelRatio, 2));
-  ren.outputEncoding = T.sRGBEncoding; ren.toneMapping = T.ACESFilmicToneMapping; ren.toneMappingExposure = .95;
-  ren.shadowMap.enabled = true; ren.shadowMap.type = T.PCFSoftShadowMap;
-  ren.shadowMap.autoUpdate = false;   // ombres recalculées seulement quand la scène change (G3.ombres), pas à chaque mouvement de caméra : moitié moins de travail par image
+  const ren = nouveauRendu();
   el.prepend(ren.domElement);
   const scene = new T.Scene(); scene.fog = new T.Fog(0x1e1513, 20, 50);
   const cam = new T.PerspectiveCamera(45, 1, .03, 120);
@@ -2779,29 +2808,50 @@ function init3D() {
   G3.mat.bois.userData.teinte = G3.mat.boisV.userData.teinte = 0x5e5650; G3.mat.caisse.userData.teinte = 0x8a7e72;
   ctl.target = new T.Vector3();
   new ResizeObserver(redim3D).observe(el);
-  evenements3D();
+  brancherRendu();
   el.addEventListener('click', clicInterface3D);
   el.addEventListener('change', e => { const i = e.target.closest('[data-amb-imp]'); if (i && i.files[0]) importerTexture(i.files[0], i.dataset.ambImp); });
   ['pointerdown', 'wheel'].forEach(ev => el.querySelector('#v3amb').addEventListener(ev, e => e.stopPropagation()));
   el.querySelector('#v3anim').onchange = e => { etat.reglages.anim = e.target.value; sauver(); };
-  // mémoire graphique rendue quand la 3D n'est pas à l'écran (appli en arrière-plan, ou autre onglet depuis 20 s) : iOS tue moins l'appli ; recréée au retour
-  const cv = ren.domElement, gl = ren.getContext(); G3.extPerte = gl.getExtension('WEBGL_lose_context');
-  cv.addEventListener('webglcontextrestored', () => {   // three a déjà tout réinitialisé ; seule la carte d'environnement (rendue, pas une image) est à refaire
-    const pm2 = new T.PMREMGenerator(ren); scene.environment?.dispose(); scene.environment = pm2.fromScene(sceneStudio(), .04).texture; pm2.dispose();
-    G3.restauration = false; G3.sale = true; G3.ombres = true;
-    G3.envCle = null; G3.envPiece = null; const s = etat.salles.find(x => x.id === salleSel);   // l'ancienne texture est perdue avec le contexte
-    if (s && s.type !== 'frigo' && G3.groupe) envPiece(s, 0); else for (const m of [G3.mat.verre, G3.mat.capsule]) { m.envMap = null; m.needsUpdate = true; }
-  });
   document.addEventListener('visibilitychange', veille3D);
   requestAnimationFrame(boucle3D);
 }
+function nouveauRendu() {
+  const T = THREE, ren = new T.WebGLRenderer({ antialias: true, alpha: true });   // fond transparent : autour de la pièce, on voit le fond CSS de .v3
+  ren.setPixelRatio(Math.min(devicePixelRatio, 2));
+  ren.outputEncoding = T.sRGBEncoding; ren.toneMapping = T.ACESFilmicToneMapping; ren.toneMappingExposure = .95;
+  ren.shadowMap.enabled = true; ren.shadowMap.type = T.PCFSoftShadowMap;
+  ren.shadowMap.autoUpdate = false;   // ombres recalculées seulement quand la scène change (G3.ombres), pas à chaque mouvement de caméra : moitié moins de travail par image
+  return ren;
+}
+function refaireEclairage() {   // cartes d'environnement : rendues par le GPU, perdues avec le contexte
+  const pm = new THREE.PMREMGenerator(G3.ren); G3.scene.environment?.dispose(); G3.scene.environment = pm.fromScene(sceneStudio(), .04).texture; pm.dispose();
+  G3.envCle = null; G3.envPiece = null; const s = etat.salles.find(x => x.id === salleSel);
+  if (s && s.type !== 'frigo' && G3.groupe) envPiece(s, 0); else for (const m of [G3.mat.verre, G3.mat.capsule]) { m.envMap = null; m.needsUpdate = true; }
+  G3.restauration = false; G3.perteVue = 0; G3.vide = 0; G3.sale = true; G3.ombres = true;
+}
+function brancherRendu() {   // gestes et contexte du canevas courant
+  const cv = G3.ren.domElement, gl = G3.ren.getContext(); G3.extPerte = gl.getExtension('WEBGL_lose_context');
+  evenements3D();
+  // mémoire graphique rendue quand la 3D n'est pas à l'écran (appli en arrière-plan, ou autre onglet depuis 20 s) : iOS tue moins l'appli ; recréée au retour (veille3D)
+  cv.addEventListener('webglcontextrestored', refaireEclairage);   // three a déjà tout réinitialisé ; seules les cartes d'environnement sont à refaire
+}
+// 3D vide sur iPhone (28/12/2026) : quand iOS reprend lui-même le contexte (mémoire, arrière-plan), restoreContext() ne peut rien et l'événement « restauré » ne vient jamais.
+// Au bout de 2 s de 3D visible sans contexte, ou de 20 images sans rien dessiné, on remplace le canevas : la scène, la caméra et les données restent.
+function reconstruireRendu() {
+  const vieux = G3.ren; G3.ren = nouveauRendu(); vieux.domElement.replaceWith(G3.ren.domElement);
+  try { vieux.dispose(); vieux.forceContextLoss(); } catch (e) { /* contexte déjà perdu */ }
+  brancherRendu(); redim3D(); refaireEclairage(); G3.reconstruit = (G3.reconstruit || 0) + 1;
+}
 function veille3D() {
-  const ext = G3.extPerte, gl = G3.ren?.getContext(); if (!ext || !gl) return;
+  const ext = G3.extPerte || { loseContext() {}, restoreContext() {} }, gl = G3.ren?.getContext(); if (!gl) return;
   const visible = !document.hidden && (vue === 'cave' || vue === 'implant') && G3.el.isConnected;
   if (visible) G3.vu = performance.now();
   const perdu = gl.isContextLost();
   if (!perdu && (document.hidden || (!visible && performance.now() - (G3.vu || 0) > 20000))) ext.loseContext();
   else if (perdu && visible && !G3.restauration) { G3.restauration = true; ext.restoreContext(); }
+  if (perdu && visible) { if (!G3.perteVue) G3.perteVue = performance.now(); else if (performance.now() - G3.perteVue > 2000) reconstruireRendu(); }
+  else G3.perteVue = 0;
 }
 function redim3D() {
   const w = G3.el.clientWidth, h = G3.el.clientHeight; if (!w || !h) return;
@@ -3126,7 +3176,7 @@ function construire3D() {
     if (g.st === 'frigo') { const l = new T.PointLight(0xfff0dc, .7, 1.6, 2); l.position.copy(new T.Vector3(0, g.H - g.top - .08, g.D / 2 - .1).applyMatrix4(M)); rg.add(l); }   // éclairage intérieur
     for (const { face, col, niv } of casesDe(r)) {
       const cfg = cfgCase(r, face, col, niv), k = ck(r.id, face, col, niv), cont = occ.get(k) || [], n = g.n(face);
-      cells.push({ m: mloc(M, g.cx(face, col), g.yb(niv) + g.ch / 2, g.fz(face) - n * g.dF / 2, g.cw * .98, g.ch * .98, g.dF), r, face, col, niv, k });
+      cells.push({ m: mloc(M, g.cx(face, col), g.yb(niv) + g.ch / 2, g.fz(face) - n * g.dF / 2, g.cw * .98, g.ch * .98, g.dF), av: new T.Vector3(g.cx(face, col), g.yb(niv) + g.ch / 2, g.fz(face)).applyMatrix4(M), r, face, col, niv, k });   // av : centre de l'ouverture (face avant)
       if (g.st === 'bois' || g.st === 'pierre') {   // casiers fermés au fond : l'intérieur de la case s'assombrit vers le fond
         const t = g.st === 'pierre' ? .05 : .018, prof = g.dF - (r.faces > 1 ? .008 : .015);
         fonds.push({ m: mloc(M, g.cx(face, col), g.yb(niv) + g.ch / 2, g.fz(face) - n * prof / 2, g.cw - t * 1.05, g.ch - t * 1.05, prof, 0, n < 0 ? Math.PI : 0) });
@@ -3192,9 +3242,10 @@ function masquerObstacles() {   // cache les rayonnages placés entre la caméra
   G3.cam.updateMatrixWorld();
   const fr = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(G3.cam.projectionMatrix, G3.cam.matrixWorldInverse));
   const cp = G3.cam.position, t = ctl.target, dist = cp.distanceTo(t), ray = new THREE.Ray(cp.clone(), t.clone().sub(cp).normalize()), pt = new THREE.Vector3();
+  const ob = rayOuvert && (G3.rays || []).find(x => x.r.id === rayOuvert), vise = ob && ob.box.distanceToPoint(t) < 1;   // la caméra ne vise pas le rayonnage ouvert (toucher sur téléphone) : rien ne disparaît
   for (const x of G3.rays || []) {
     let vis = true;
-    if (rayOuvert && x.r.id !== rayOuvert && !x.box.containsPoint(t)) { const h = ray.intersectBox(x.box, pt); if ((h && cp.distanceTo(pt) < dist - .1) || (fr.intersectsBox(x.box) && x.box.distanceToPoint(cp) < dist * .8)) vis = false; }
+    if (vise && x.r.id !== rayOuvert && !x.box.containsPoint(t)) { const h = ray.intersectBox(x.box, pt); if ((h && cp.distanceTo(pt) < dist - .1) || (fr.intersectsBox(x.box) && x.box.distanceToPoint(cp) < dist * .8)) vis = false; }
     x.grp.visible = vis;
   }
 }
@@ -3204,9 +3255,21 @@ function masquer3D(p, cache) {
   for (const im of [b.mV, b.mC, b.mE]) { if (!im) continue; im.setMatrixAt(b.i, cache ? m : im === b.mE ? b.me : b.m); im.instanceMatrix.needsUpdate = true; }
   G3.sale = true; G3.ombres = true;
 }
+function texAnneau() {
+  const cv = document.createElement('canvas'); cv.width = cv.height = 128; const x = cv.getContext('2d');
+  x.lineWidth = 16; x.strokeStyle = 'rgba(0,0,0,.6)'; x.beginPath(); x.arc(64, 64, 50, 0, 7); x.stroke();
+  x.lineWidth = 10; x.strokeStyle = '#ffd54a'; x.beginPath(); x.arc(64, 64, 50, 0, 7); x.stroke();
+  const t = new THREE.CanvasTexture(cv); t.encoding = THREE.sRGBEncoding; return t;
+}
+function tailleAnneau() {   // diamètre à l'écran : 40 px, ou un peu plus que la case quand on est près ; caché au-delà de 90 px (la case surlignée se voit seule)
+  const a = G3.anneau; if (!a) return;
+  const h = G3.ren.domElement.clientHeight || 1, k = 2 * Math.tan(G3.cam.fov * Math.PI / 360) / h, d = G3.cam.position.distanceTo(a.position);
+  const px = Math.max(geoRay(a.userData.cel.r).cw, geoRay(a.userData.cel.r).ch) / (d * k) * 1.5;
+  a.visible = px < 90; a.scale.setScalar(Math.max(40, px) * k);
+}
 function surligner3D(rech) {
   for (const x of G3.rays) if (x.lab) x.lab.visible = x.r.id !== rayOuvert;   // l'étiquette du rayonnage ouvert masquerait la vue
-  const T = THREE; vider3D(G3.surl);
+  const T = THREE; vider3D(G3.surl); G3.anneau = null;
   const grp = G3.surl = new T.Group(); G3.scene.add(grp);
   const trouve = rech ? G3.cellules.filter(c => rech.cases.has(c.k)) : [];
   if (trouve.length) { const im = new T.InstancedMesh(G3.geo.boite, G3.mat.trouve, trouve.length); trouve.forEach((c, i) => im.setMatrixAt(i, c.m)); grp.add(im); }
@@ -3214,7 +3277,10 @@ function surligner3D(rech) {
   if (!r || r.salle !== salleSel) return;
   if (compSel) {
     const c = G3.cellules.find(c => c.r === r && c.face === compSel.face && c.col === compSel.col && c.niv === compSel.niv);
-    if (c) { const l = new T.LineSegments(G3.geo.aretes, G3.mat.choixTrait); l.applyMatrix4(c.m); grp.add(l); const b = new T.Mesh(G3.geo.boite, G3.mat.choix); b.applyMatrix4(c.m); grp.add(b); }
+    if (c) { const l = new T.LineSegments(G3.geo.aretes, G3.mat.choixTrait); l.applyMatrix4(c.m); grp.add(l); const b = new T.Mesh(G3.geo.boite, G3.mat.choix); b.applyMatrix4(c.m); grp.add(b);
+      // anneau de taille fixe à l'écran (Félix, 28/12/2026 : surligner nettement) : vue de loin, la case ne fait que quelques pixels
+      const a = G3.anneau = new T.Sprite(G3.mat.anneau || (G3.mat.anneau = new T.SpriteMaterial({ map: texAnneau(), sizeAttenuation: false, depthTest: false, transparent: true, toneMapped: false })));
+      a.position.copy(c.av); a.renderOrder = 10; a.userData.cel = c; a.userData.partage = true; grp.add(a); tailleAnneau(); }
   }
   // repères des colonnes et des niveaux de la face ouverte
   const s = etat.salles.find(x => x.id === r.salle), g = geoRay(r), M = matRay(r, s), n = g.n(faceSel), h = Math.min(.07, g.cw * .45);
@@ -3252,18 +3318,10 @@ function viserRayon(r, face, instant) {
   viser(new T.Vector3(0, yc, g.fz(face)).applyMatrix4(M), V / (2 * Math.tan(f / 2)) + .15, Math.atan2(dir.x, dir.z), 1.45, instant);
 }
 const deuxTemps = () => matchMedia('(max-width: 640px)').matches && !document.body.classList.contains('implant');
-function viserColonne(r, face, col, dir, instant) {   // la colonne entière, de haut en bas, face à elle
-  const ps = G3.cellules.filter(c => c.r === r && c.face === face && c.col === col).map(c => new THREE.Vector3().setFromMatrixPosition(c.m));
-  if (!ps.length) return viserRayon(r, face, instant);
-  const y = ps.map(p => p.y), h = Math.max(...y) - Math.min(...y) + geoRay(r).ch + .25;
-  const centre = ps.reduce((a, p) => a.add(p), new THREE.Vector3()).divideScalar(ps.length);
-  // sur téléphone, le haut (pièce, recherche, titre, icônes) et le bas (onglets) couvrent la 3D : la colonne tient dans la bande libre mesurée (zoneLibre3D)
-  const z = zoneLibre3D(), u = Math.max(.35, z.bas - z.haut), V = h * 1.04 / u;
-  const f = G3.cam.fov * Math.PI / 180, d = Math.max(.9, V / (2 * Math.tan(f / 2)));
-  centre.y += ((z.haut + z.bas) / 2 - .5) * V;
-  viser(centre, d, Math.atan2(dir.x, dir.z), 1.5, instant);
-}
 function placerCamera() {
+  // garde-fou : une valeur invalide (NaN, infini) rendait la 3D vide ; on revient à la vue d'ensemble
+  if (![ctl.r, ctl.th, ctl.ph, ctl.target.x, ctl.target.y, ctl.target.z].every(Number.isFinite)) { ctl.goal = null; ctl.target.set(0, .5, 0); ctl.r = 8; ctl.th = .55; ctl.ph = .92; if (etat.salles.some(x => x.id === salleSel)) vueEnsemble(true); }
+  ctl.r = Math.min(40, Math.max(.3, ctl.r)); ctl.ph = Math.min(1.55, Math.max(.12, ctl.ph));
   const { target: t, r, th, ph } = ctl;
   G3.cam.position.set(t.x + r * Math.sin(ph) * Math.sin(th), t.y + r * Math.cos(ph), t.z + r * Math.sin(ph) * Math.cos(th));
   G3.cam.lookAt(t);
@@ -3282,8 +3340,10 @@ function boucle3D(now) {
   if (animer3D(now)) { actif = true; G3.ombres = true; }   // la bouteille sortie bouge : son ombre suit
   if (G3.ombres) { G3.ren.shadowMap.needsUpdate = true; G3.ombres = false; actif = true; }
   if (!actif) return;
+  if (G3.ren.getContext().isContextLost()) { G3.sale = true; return; }   // rien à dessiner sans contexte (three plantait en compilant : getProgramInfoLog nul) ; on redessinera au retour
   if (G3.reperes) G3.reperes.visible = !(G3.anim && G3.anim.obj);
-  placerCamera(); masquerObstacles(); G3.ren.render(G3.scene, G3.cam);
+  placerCamera(); masquerObstacles(); tailleAnneau(); G3.ren.render(G3.scene, G3.cam);
+  if (G3.el.clientWidth && !G3.ren.getContext().isContextLost()) { G3.vide = G3.ren.info.render.calls ? 0 : (G3.vide || 0) + 1; if (G3.vide > 20) reconstruireRendu(); }
 }
 function deplacer3D(dx, dy) {   // translation de la cible, parallèle au sol
   const k = ctl.r * .0016, droite = new THREE.Vector3().setFromMatrixColumn(G3.cam.matrix, 0), avant = new THREE.Vector3(Math.sin(ctl.th), 0, Math.cos(ctl.th));
@@ -3292,9 +3352,13 @@ function deplacer3D(dx, dy) {   // translation de la cible, parallèle au sol
 function evenements3D() {
   const c = G3.ren.domElement, ptrs = new Map(); let gl = null, pinch = null;
   c.addEventListener('contextmenu', e => e.preventDefault());
+  G3.gestes = ptrs;   // lu par les tests
   c.addEventListener('pointerdown', e => {
+    // blocages sur iPhone (28/12/2026) : un doigt levé sans « pointerup » (canevas déplacé par un rafraîchissement, geste repris par iOS) restait compté ;
+    // ensuite un seul doigt était pris pour deux, et plus aucun toucher ne passait. Le premier doigt d'un geste (isPrimary) remet tout à zéro.
+    if (e.isPrimary) { ptrs.clear(); pinch = null; gl = null; }
     try { c.setPointerCapture(e.pointerId); } catch (x) { /* pointeur déjà relâché */ } ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    gl = { x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, btn: e.button, shift: e.shiftKey, bouge: false };
+    gl = { x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, btn: e.button, shift: e.shiftKey, bouge: false, seuil: e.pointerType === 'mouse' ? 5 : 10 };
     // deux doigts : le geste reste « à deux doigts » jusqu'à ce que tous soient levés (Félix, 20/12/2026 : la caméra sautait au relâcher)
     if (ptrs.size >= 2) { gl.deux = gl.bouge = true; const [a, b] = [...ptrs.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), r: ctl.r, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 }; }
   });
@@ -3308,7 +3372,8 @@ function evenements3D() {
     }
     if (!gl || gl.deux) return;   // le doigt qui reste après un pincement ne fait rien : ni rotation, ni toucher
     const dx = e.clientX - gl.x, dy = e.clientY - gl.y; gl.x = e.clientX; gl.y = e.clientY;
-    if (Math.abs(e.clientX - gl.x0) + Math.abs(e.clientY - gl.y0) > 5) gl.bouge = true;
+    // un doigt qui tremble reste un toucher (10 px, la tolérance d'iOS) ; au-delà, c'est un glissement, qui ne choisit rien
+    if (!gl.bouge && Math.hypot(e.clientX - gl.x0, e.clientY - gl.y0) > gl.seuil) gl.bouge = true;
     if (!gl.bouge) return;
     ctl.goal = null;
     if (gl.btn === 2 || gl.btn === 1 || gl.shift) deplacer3D(dx, dy);
@@ -3316,25 +3381,27 @@ function evenements3D() {
     G3.sale = true;
   });
   const fin = e => {
-    ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = null;
-    if (e.type === 'pointerup' && gl && !gl.bouge && ptrs.size === 0) cliquer3D(e);
+    if (!ptrs.delete(e.pointerId)) return;
+    if (ptrs.size < 2) pinch = null;
+    if (e.type === 'pointerup' && gl && !gl.bouge && !gl.deux && ptrs.size === 0) cliquer3D(e);
     if (!ptrs.size) gl = null;
   };
-  c.addEventListener('pointerup', fin); c.addEventListener('pointercancel', fin);
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => c.addEventListener(t, fin));
+  // filet : plus aucun doigt sur l'écran (iOS) -> état des gestes remis à zéro
+  let doigts = 0;   // laissé le temps au « pointerup » d'arriver (le toucher qui choisit une case), quel que soit l'ordre des événements
+  ['touchstart', 'touchend', 'touchcancel'].forEach(t => c.addEventListener(t, e => { doigts = e.touches.length;
+    if (!doigts) setTimeout(() => { if (!doigts) { ptrs.clear(); pinch = null; gl = null; } }, 80); }, { passive: true }));
   c.addEventListener('wheel', e => { e.preventDefault(); ctl.goal = null; ctl.r = Math.min(40, Math.max(.3, ctl.r * (1 + Math.sign(e.deltaY) * Math.min(.25, Math.abs(e.deltaY) * .0012)))); G3.sale = true; }, { passive: false });
 }
 function cliquer3D(e) {
   const T = THREE, rect = G3.ren.domElement.getBoundingClientRect();
   G3.ray.setFromCamera(new T.Vector2((e.clientX - rect.left) / rect.width * 2 - 1, -(e.clientY - rect.top) / rect.height * 2 + 1), G3.cam);
-  const hit = G3.ray.intersectObjects((G3.rays || []).filter(x => x.grp.visible && x.cellMesh).map(x => x.cellMesh))[0];
-  if (!hit) { if (G3.anim) remettre3D(); return; }
-  const c = hit.object.userData.cells[hit.instanceId];
-  // téléphone, en deux temps (Félix, 20/12/2026) : le premier toucher cadre la colonne entière sans rien choisir, le second choisit dans la colonne cadrée
-  const C = G3.colonne;
-  if (deuxTemps() && !(C && C.ray === c.r.id && C.face === c.face && C.col === c.col)) {
-    if (G3.anim) remettre3D();
-    G3.colonne = { ray: c.r.id, face: c.face, col: c.col }; rayOuvert = c.r.id; raySel = c.r.id; faceSel = c.face; compSel = null; rCave(); return;
-  }
+  // téléphone (Félix, 28/12/2026 : « sélectionner en direct la case que je veux » ; « trop de zones neutres ») : un toucher choisit tout de suite une case et ne déplace jamais la caméra.
+  // Sur un rayonnage (cases, montants, traverses, fond, bouteilles), c'est la case de la face tournée vers soi dont l'ouverture est la plus près du doigt :
+  // les zones se touchent, sans trou. Le rayonnage de devant gagne. À côté, une marge d'un doigt (36 px) ; loin de tout, rien. La feuille du bas corrige d'une case (pasCase).
+  const x = rayonVise() || rayonAutour(e, rect), c = x && caseDe(x, e, rect);
+  if (deuxTemps()) G3.sansCamera = true;
+  if (!c) { if (G3.anim) remettre3D(); return; }
   // la bouteille visée : la plus proche du rayon, mesurée sur son axe
   let best = null, bd = Infinity;
   for (const b of G3.parCase.get(c.k) || []) {
@@ -3345,6 +3412,43 @@ function cliquer3D(e) {
   rayOuvert = c.r.id; raySel = c.r.id; faceSel = c.face; compSel = { face: c.face, col: c.col, niv: c.niv };
   if (ouvert && best && bd < RB * best.sc * 1.6) demarrerAnim3D(best); else if (G3.anim) remettre3D();
   rCave();
+}
+function rayonVise() {   // le rayonnage (avec des cases) le plus proche le long du rayon : ses cases, ou son volume réel (montants, traverses, fond)
+  const T = THREE, v = new T.Vector3(); let best = null, bd = Infinity;
+  const h = G3.ray.intersectObjects((G3.rays || []).filter(x => x.grp.visible && x.cellMesh).map(x => x.cellMesh))[0];
+  if (h) { best = G3.rays.find(x => x.cellMesh === h.object); bd = h.distance; }
+  for (const x of G3.rays || []) {
+    if (!x.grp.visible || !x.cellMesh || x === best) continue;
+    // boîte du rayonnage dans son propre repère (la boîte alignée sur la pièce débordait beaucoup pour un rayonnage tourné)
+    const g = geoRay(x.r), Mi = matRay(x.r, etat.salles.find(s => s.id === x.r.salle)).invert(), rl = G3.ray.ray.clone().applyMatrix4(Mi);
+    const b = new T.Box3(new T.Vector3(-g.L / 2, 0, -g.D / 2), new T.Vector3(g.L / 2, g.H, g.D / 2));
+    if (b.containsPoint(rl.origin) || !rl.intersectBox(b, v)) continue;
+    const d = rl.origin.distanceTo(v); if (d < bd - .05) { bd = d; best = x; }
+  }
+  return best;
+}
+function rayonAutour(e, rect) {   // à côté d'un rayonnage : on cherche dans une marge d'un doigt (18 puis 36 px), puis le rayon revient sous le doigt
+  const T = THREE, vise = (px, py) => G3.ray.setFromCamera(new T.Vector2((px - rect.left) / rect.width * 2 - 1, -(py - rect.top) / rect.height * 2 + 1), G3.cam);
+  let x = null;
+  for (const d of [18, 36]) { for (let k = 0; k < 8 && !x; k++) { vise(e.clientX + d * Math.cos(k * Math.PI / 4), e.clientY + d * Math.sin(k * Math.PI / 4)); x = rayonVise(); } if (x) break; }
+  vise(e.clientX, e.clientY); return x;
+}
+function caseDe(x, e, rect) {   // dans ce rayonnage : la case de la bouteille touchée, sinon la case de la face vue dont l'ouverture est la plus près du doigt
+  const cs = G3.cellules.filter(c => c.r === x.r), cp = G3.cam.position, ray = G3.ray.ray, p = new THREE.Vector3();
+  const vue = f => { const n = new THREE.Vector3(0, 0, f === 'B' ? -1 : 1).applyQuaternion(quatRay(x.r)), c = cs.find(c => c.face === f); return c ? n.dot(cp.clone().sub(c.av)) : -Infinity; };
+  const face = x.r.faces > 1 && vue('B') > vue('A') ? 'B' : 'A';
+  let best = null, bd = Infinity;
+  for (const c of cs) if (c.face === face) for (const b of G3.parCase.get(c.k) || []) {   // vue de biais, le corps d'une bouteille passe devant les ouvertures voisines : c'est elle qu'on touche
+    const R = RB * b.sc * b.rf, h = LB / 2 * b.sc * b.kl, a = b.pos.clone().addScaledVector(b.dir, -h), z = b.pos.clone().addScaledVector(b.dir, h);
+    if (ray.distanceSqToSegment(a, z, p) < R * R && ray.origin.distanceTo(p) < bd) { bd = ray.origin.distanceTo(p); best = c; }
+  }
+  if (best) return best;
+  for (const c of cs) if (c.face === face) { const d = ecart(c, e, rect); if (d < bd) { bd = d; best = c; } }
+  return best;
+}
+function ecart(c, e, rect = G3.ren.domElement.getBoundingClientRect()) {   // distance à l'écran (px) entre le doigt et l'ouverture de la case
+  const v = c.av.clone().project(G3.cam);
+  return v.z > 1 ? Infinity : Math.hypot((v.x + 1) / 2 * rect.width + rect.left - e.clientX, (1 - v.y) / 2 * rect.height + rect.top - e.clientY);
 }
 function clicInterface3D(e) {
   const sup = e.target.closest('[data-amb-suppr]');
@@ -3402,7 +3506,7 @@ function demarrerAnim3D(b) {
   Object.assign(A, { phase: 'sortie', t0: performance.now(), d: mode === 'pivoter' ? 1150 : 600 });
   // téléphone : la bulle couvre le bas de l'écran, la caméra vise un peu sous la bouteille pour la montrer en entier au-dessus
   const vise = A.a.p.clone(); if (deuxTemps()) vise.y -= .055 * Math.max(1, b.sc * b.kl);
-  viser(vise, (mode === 'pivoter' ? .75 : 1.1) * Math.max(1, b.kl), ctl.th, mode === 'pivoter' ? 1.5 : 1.35);
+  if (!deuxTemps()) viser(vise, (mode === 'pivoter' ? .75 : 1.1) * Math.max(1, b.kl), ctl.th, mode === 'pivoter' ? 1.5 : 1.35);   // téléphone : un toucher ne déplace jamais la caméra (Félix, 28/12/2026)
 }
 function poseAnim(A, t) {
   const o = A.obj, de = A.de, a = A.a;
@@ -3430,7 +3534,7 @@ function remettre3D() {
   $('#v3bulle').hidden = true;
   if (!A.obj || A.phase === 'retour') return terminerAnim3D();
   A.phase = 'retour'; A.t0 = performance.now(); A.d = A.mode === 'pivoter' ? 900 : 450;
-  const ro = rayOuvert && rayById(rayOuvert); if (ro) viserRayon(ro, faceSel);
+  const ro = rayOuvert && rayById(rayOuvert); if (ro && !deuxTemps()) viserRayon(ro, faceSel);
   if (A.mode === 'pivoter') { A.a = { p: A.obj.position.clone(), q: A.obj.quaternion.clone(), s: A.obj.scale.x }; }
 }
 function terminerAnim3D() {
@@ -3457,17 +3561,15 @@ function r3d(occ, rech) {
   $('#v3titre').textContent = r ? `Rayonnage ${r.code}${r.faces > 1 ? ' · ' + nomCote(r, faceSel) : ''} · ${STYLES[r.style]?.nom || ''}` : etat.salles.find(s => s.id === salleSel).nom;
   $('#v3faces').innerHTML = r && r.faces > 1 ? ['A', 'B'].map(f => `<button class="small ${f === faceSel ? 'on' : ''}" data-v3face="${f}">${esc(nomCote(r, f))}</button>`).join(' ') : '';
   $('#v3anim').value = etat.reglages.anim;
-  // téléphone : la case choisie vient au centre, de près (Félix, 20/12/2026 : « on ne sait pas où on regarde »)
+  // téléphone : une case choisie ailleurs (recherche, liste…) vient au centre, de près ; une case touchée dans la 3D, non (G3.sansCamera : la caméra ne bouge jamais sur un toucher)
   const cel = r && compSel && deuxTemps() && G3.cellules.find(c => c.r === r && c.face === compSel.face && c.col === compSel.col && c.niv === compSel.niv);
-  if (cel) G3.colonne = { ray: r.id, face: faceSel, col: compSel.col };   // une case choisie (recherche, liste…) : sa colonne compte comme cadrée
-  const C = G3.colonne, col = r && !cel && C && C.ray === r.id && C.face === faceSel && deuxTemps() ? C.col : 0;
-  if (!col && !cel) G3.colonne = null;
-  const cle = r ? r.id + faceSel + (cel ? cel.k : col ? 'c' + col : '') : '';
-  if (cle !== G3.vise) { const premier = G3.vise == null; G3.vise = cle;
-    const dir = r && new THREE.Vector3(0, 0, geoRay(r).n(faceSel)).applyQuaternion(quatRay(r));
-    if (cel) { const p = new THREE.Vector3().setFromMatrixPosition(cel.m); viser(p, 1.1, Math.atan2(dir.x, dir.z), 1.5, premier); }
-    else if (col) viserColonne(r, faceSel, col, dir, premier);
-    else if (r) viserRayon(r, faceSel, premier); else vueEnsemble(premier); }
+  const cleR = r ? r.id + faceSel : '', dir = r && new THREE.Vector3(0, 0, geoRay(r).n(faceSel)).applyQuaternion(quatRay(r));
+  const viserCase = () => viser(new THREE.Vector3().setFromMatrixPosition(cel.m), 1.1, Math.atan2(dir.x, dir.z), 1.5, G3.vise == null);
+  if (G3.sansCamera) { G3.sansCamera = false; if (G3.vise == null) vueEnsemble(true); G3.vise = cleR; G3.viseCase = cel ? cel.k : null; }
+  else if (cleR !== G3.vise) { const premier = G3.vise == null; G3.vise = cleR; G3.viseCase = cel ? cel.k : null;
+    if (cel) viserCase(); else if (r) viserRayon(r, faceSel, premier); else vueEnsemble(premier); }
+  else if (cel && cel.k !== G3.viseCase) { G3.viseCase = cel.k; viserCase(); }
+  else if (!cel) G3.viseCase = null;
   G3.sale = true;
 }
 $('#modesCave').onclick = e => {
@@ -4416,7 +4518,7 @@ if (document.getElementById('etqIn')) (() => {
 })();
 </script>
 <script>
-window.CAVE_VERSION = "2026-12-24 15:00";
+window.CAVE_VERSION = "2026-12-31 16:57";
 window.CAVE_SYNCHRO = {"firebase": {"apiKey": "AIzaSyD_3N9PTEdFePI44wfZyBatm1xNZnUQH18", "authDomain": "ma-cave-famille.firebaseapp.com", "projectId": "ma-cave-famille", "storageBucket": "ma-cave-famille.firebasestorage.app", "messagingSenderId": "164398651564", "appId": "1:164398651564:web:db3f86721a6ae087b8e709"}};
 /* =====================================================================
    SUPPORTS (greffé en dernier par supports.py) : appli installable, hors ligne, synchronisation Firebase.
@@ -4666,6 +4768,77 @@ const copie = x => JSON.parse(JSON.stringify(x));
 // état au lancement (localStorage) : ce qui est changé avant que la synchro soit prête (lancement hors ligne, fiche rouverte par la reprise…)
 // est envoyé, et non écrasé par le cache de Firestore (perte d'un vin ajouté hors ligne, vue le 24/12)
 const lancementC = canon(etat);
+/* Reprise des saisies jamais envoyées (28/12/2026 : bouteilles saisies sur un téléphone déconnecté, perdues à la reconnexion).
+   - Copie datée de l'état local à chaque connexion, avant toute fusion, dans IndexedDB (5 dernières, photos comprises), téléchargeable
+     depuis la fenêtre du compte ou de connexion.
+   - `base` (ce qui a déjà été confié à Firestore) est gardée à côté de maCave.v1, par cave et sans les longues chaînes (photos, images) :
+     à la connexion, l'écart entre l'état local et cette base est envoyé comme une modification ordinaire (increment, arrayUnion…),
+     qu'on ait saisi déconnecté, hors ligne avant d'être prêt, ou sous une version qui ne gardait pas la base. */
+function idb(mode, f) {
+  return new Promise((ok, ko) => {
+    const o = indexedDB.open('maCave-copies', 1);
+    o.onupgradeneeded = () => o.result.createObjectStore('copies');
+    o.onerror = () => ko(o.error);
+    o.onsuccess = () => { const t = o.result.transaction('copies', mode), r = f(t.objectStore('copies'));
+      t.oncomplete = () => { o.result.close(); ok(r?.result); }; t.onerror = () => ko(t.error); };
+  });
+}
+function garderCopie(motif) {
+  if (!etat.vins.length && !etat.mouvements.length) return Promise.resolve();
+  const texte = JSON.stringify(etat), date = new Date().toISOString(), cave = RACINE;
+  return (async () => {
+    const cles = (await idb('readonly', st => st.getAllKeys())).sort();
+    if (cles.length && (await idb('readonly', st => st.get(cles[cles.length - 1])))?.texte === texte) return;
+    await idb('readwrite', st => { st.put({ date, motif, cave, texte }, date); cles.slice(0, Math.max(0, cles.length - 4)).forEach(k => st.delete(k)); });
+  })().catch(e => console.warn('copie non gardée', e));
+}
+const MARQUE = '\u0000', cleBase = () => 'maCave.base.' + RACINE;
+function ecrireBase() {
+  try { localStorage.setItem(cleBase(), JSON.stringify(base, (k, v) => typeof v === 'string' && v.length > 2000 ? MARQUE + v.length : v)); }
+  catch (e) { localStorage.removeItem(cleBase()); console.warn('base non gardée', e); }   // jamais une base périmée : elle renverrait d'anciens écarts
+}
+function restaurer(b, c) {   // remet dans la base gardée les longues chaînes de l'état local quand elles n'ont pas changé (même longueur)
+  for (const k in b) {
+    const v = b[k], l = c?.[k];
+    if (typeof v === 'string' && v[0] === MARQUE) { if (l == null) delete b[k]; else if (typeof l === 'string' && l.length === +v.slice(1)) b[k] = l; }
+    else if (v && typeof v === 'object') restaurer(v, l);
+  }
+  return b;
+}
+/* Téléphone qui avait des vins d'une autre cave, ou jamais connecté, et cave en ligne déjà remplie : rien n'est mélangé tout seul.
+   L'état d'avant est dans maCave.avantSynchro (et en copie datée) ; la fenêtre du compte propose de reprendre ses vins absents en ligne. */
+let reprise = 0;
+function aReprendre() {
+  try {
+    const a = JSON.parse(localStorage.getItem('maCave.avantSynchro') || 'null'); if (!a || a.repris) return null;
+    const ids = new Set(etat.vins.map(v => v.id)), vins = (a.vins || []).filter(v => !ids.has(v.id));
+    return vins.length ? { a, vins } : null;
+  } catch { return null; }
+}
+function reprendre(oui) {
+  const r = aReprendre(); if (!r) return 0;
+  localStorage.setItem('maCave.avantSynchro', JSON.stringify({ ...r.a, repris: true })); reprise = 0;
+  if (!oui) { majPastille(); return 0; }
+  const occ = occIndex(), ids = new Set(r.vins.map(v => v.id)), mids = new Set(etat.mouvements.map(m => m.id));
+  for (const v of r.vins) {   // emplacements gardés seulement s'ils existent ici et sont libres ; sinon la bouteille est « à ranger »
+    v.positions = (v.positions || []).filter(p => {
+      const ray = rayById(p.ray), k = ck(p.ray, p.face, p.col, p.niv);
+      if (!ray || p.pos >= capa(cfgCase(ray, p.face, p.col, p.niv)) || (occ.get(k) || []).some(o => o.p.pos === p.pos)) return false;
+      if (!occ.has(k)) occ.set(k, []); occ.get(k).push({ v, p }); return true;
+    });
+    etat.vins.push(v);
+  }
+  (r.a.mouvements || []).filter(m => ids.has(m.vin) && !(m.id && mids.has(m.id))).forEach(m => etat.mouvements.push(m));
+  sauver(); try { rendre(); } catch (e) { console.warn(e); }
+  return r.vins.length;
+}
+function baseSansMemoire() {   // aucune base gardée (version précédente) : on n'ajoute que les vins et mouvements absents en ligne, le reste vient du serveur
+  // raccourci : un vin supprimé sur un autre appareil et encore présent ici revient ; seulement à la première connexion de cette version
+  // les documents déjà en ligne gardent pour base l'état du lancement : ce qui a été changé depuis, avant d'être prêt, part quand même
+  const b = {}, loc = enDocs(etat), lance = enDocs(JSON.parse(lancementC));
+  for (const p in loc) if (p in distant || !/^(vins|mouvements)\//.test(p)) b[p] = copie(lance[p] ?? loc[p]);
+  return b;
+}
 let cpt = 0;
 const idT = () => (Date.now() * 1000 + cpt++ % 1000).toString(36) + uid().slice(0, 4);   // id des mouvements, dans l'ordre de création
 
@@ -4703,21 +4876,56 @@ css.textContent = `
   #synPastille { margin-left: auto; background: rgba(122,31,61,.07); color: var(--accent, #7a1f3d); border: 0; border-radius: 99px; padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer; }
   #synVoile { position: fixed; inset: 0; background: rgba(250,247,245,.92); display: flex; align-items: center; justify-content: center; z-index: 50; font-size: 17px; color: var(--accent); }
   #dlgCompte { width: min(420px, 94vw); } #dlgCompte label { display: block; margin: 10px 0; } #dlgCompte input { width: 100%; }
-  #synErr { color: #b00020; min-height: 1.2em; }`;
+  #synErr { color: #b00020; min-height: 1.2em; }
+  /* Ma cave en 3D plein écran (téléphone) : le bas est à la feuille et à la barre ; le bandeau passe en haut, sur une ligne, à gauche des icônes */
+  #synBandeau.haut { bottom: auto !important; right: auto !important; margin: 0 !important; max-width: calc(100vw - 130px) !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13px !important; padding: 7px 10px !important; }
+  body.syn-bandeau-haut #v3titre { visibility: hidden; }   /* le titre de la 3D (Interface) est à la même place : il revient quand le bandeau disparaît */
+  @media (max-width: 640px) { #synPastille { max-width: calc(100vw - 270px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } }   /* la roue reste sur la ligne */`;
 document.head.appendChild(css);
 const pastille = Object.assign(document.createElement('button'), { id: 'synPastille', type: 'button', textContent: '…' });
 document.querySelector('header').appendChild(pastille);
+// entrée « Compte » du menu de la roue crantée (#menuReglages, onglets.py) : Félix, 28/12/2026, « pas de bouton pour me reconnecter dans les réglages »
+const menuCompte = Object.assign(document.createElement('button'), { id: 'synMenuCompte', type: 'button', textContent: 'Se connecter' });
+menuCompte.style.overflowWrap = 'anywhere';
+document.getElementById('menuReglages')?.appendChild(menuCompte);
+menuCompte.onclick = () => { document.getElementById('menuReglages').hidden = true; pastille.click(); };
+// bandeau permanent quand les saisies ne partent pas (déconnecté, sans cave, en attente d'envoi)
+const bandeau = Object.assign(document.createElement('div'), { id: 'synBandeau', hidden: true });
+bandeau.style.cssText = 'position:fixed;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom) + 92px);z-index:49;max-width:560px;margin:0 auto;padding:9px 12px;border-radius:10px;'
+  + 'background:#7a4a10;color:#fff;font:14px/1.35 system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer';
+bandeau.onclick = () => pastille.click();
+document.body.appendChild(bandeau);
+function placerBandeau() {   // en 3D plein écran : à la hauteur des icônes de la vue (#caveIcones, Interface), sinon sous sa barre
+  const haut = document.body.classList.contains('cave3d');
+  bandeau.classList.toggle('haut', haut);
+  document.body.classList.toggle('syn-bandeau-haut', haut && !bandeau.hidden);
+  if (!haut) { bandeau.style.top = ''; return; }
+  const ic = document.getElementById('caveIcones')?.getBoundingClientRect(), barre = document.querySelector('.v3-barre')?.getBoundingClientRect();
+  bandeau.style.top = Math.round(ic?.height ? ic.top + (ic.height - 34) / 2 : barre?.height ? barre.bottom + 8 : 110) + 'px';
+}
+new MutationObserver(placerBandeau).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+addEventListener('resize', placerBandeau);
+let authConnue = false;
 const voile = Object.assign(document.createElement('div'), { id: 'synVoile', textContent: 'Chargement de la cave…' });
 const dlg = document.createElement('dialog'); dlg.id = 'dlgCompte';
 document.body.appendChild(dlg);
 
 let F, AP, db, auth, utilisateur = null, base = null, pret = false, etatSyn = { attente: false, cache: true }, derniereErreur = '';
+const nAttente = {};   // documents en attente d'envoi, par collection
 const ecouteurs = [];
 
 function majPastille() {
+  menuCompte.textContent = !utilisateur ? '👤 Se connecter' : 'Compte : ' + (utilisateur.email || 'compte d\'essai') + (mesCaves.length > 1 ? ' · Mes caves' : '');
+  const enLigne = navigator.onLine && !etatSyn.cache, n = Math.max(etatSyn.attente ? 1 : 0, Object.entries(nAttente).reduce((a, [c, k]) => a + (c === 'mouvements' ? 0 : k), 0));   // un vin saisi = son document (son mouvement ne compte pas en plus)
+  const ns = n + ' saisie' + (n > 1 ? 's' : '');
+  bandeau.textContent = !authConnue ? '' : !utilisateur ? '⚠️ Non connecté : ce que vous saisissez reste sur ce téléphone. Touchez ici pour vous connecter.'
+    : !RACINE ? '⚠️ Pas encore de cave partagée : ce que vous saisissez reste sur ce téléphone.'
+    : etatSyn.attente ? (enLigne ? '⏳ ' + ns + ' à envoyer : gardez l\'appli ouverte jusqu\'à « À jour ».'
+      : '📴 Hors ligne : ' + ns + ' gardée' + (n > 1 ? 's' : '') + ' sur ce téléphone. Rouvrez l\'appli avec du réseau pour ' + (n > 1 ? 'les' : 'l\'') + ' envoyer.')
+    : reprise ? '📥 ' + reprise + ' vin' + (reprise > 1 ? 's' : '') + ' saisi' + (reprise > 1 ? 's' : '') + ' sur ce téléphone avant la connexion ' + (reprise > 1 ? 'ne sont' : 'n\'est') + ' pas dans la cave partagée. Touchez ici pour choisir.' : '';
+  bandeau.hidden = !bandeau.textContent; bandeau.title = bandeau.textContent; placerBandeau();
   if (!utilisateur) { pastille.textContent = '👤 Se connecter'; return; }
-  const enLigne = navigator.onLine && !etatSyn.cache;
-  pastille.textContent = (attenteCompte === 'demande' ? '⏳ Inscription en attente' : attenteCompte === 'confirmer' ? '✉️ Adresse à confirmer' : derniereErreur ? '⚠️ Synchro' : etatSyn.attente ? (enLigne ? '⏳ Envoi…' : '📴 Hors ligne · gardé sur l\'appareil') : enLigne ? '☁️ À jour' : '📴 Hors ligne')
+  pastille.textContent = (attenteCompte === 'demande' ? '⏳ Inscription en attente' : attenteCompte === 'confirmer' ? '✉️ Adresse à confirmer' : derniereErreur ? '⚠️ Synchro' : etatSyn.attente ? (enLigne ? '⏳ ' + n + ' à envoyer' : '📴 ' + n + ' en attente') : enLigne ? '☁️ À jour' : '📴 Hors ligne')
     + (demandesEnAttente.length ? ' · 🔔 ' + demandesEnAttente.length : '') + (inviteEnAttente ? ' · ✉️ Invitation' : '')
     + (RACINE && !caveAMoi() ? ' · ' + (mesCaves.find(x => 'caves/' + x.cave === RACINE)?.nom || '') : '');
   pastille.title = 'Version ' + VERSION;
@@ -4737,7 +4945,8 @@ function fenetreConnexion(msg, creer) {
       <span>${creer ? '<button type="button" id="synMode">J\'ai déjà un compte</button>'
         : '<button type="button" id="synMode">Créer mon compte</button> <button type="button" id="synOubli">Mot de passe oublié</button>'}</span>
       <span style="margin-left:auto"><button value="cancel" formnovalidate>Plus tard</button> <button class="primary" value="ok">${creer ? 'Créer' : 'Se connecter'}</button></span></div>
-  </form>`;
+  </form>${blocCopies()}`;
+  brancherCopies();
   const err = t => { $('#synErr').textContent = t; };
   const raison = e => /network/.test(e.code) ? 'Pas de réseau : réessayez une fois connecté à Internet.'
     : /invalid-credential|wrong-password|user-not-found/.test(e.code) ? 'Adresse ou mot de passe incorrect.'
@@ -4767,11 +4976,36 @@ function fenetreConnexion(msg, creer) {
   };
   if (!dlg.open) dlg.showModal();
 }
+function echangeTexte() {
+  const t = +localStorage.getItem('maCave.echange.' + RACINE);
+  return t ? new Date(t).toLocaleString('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : 'jamais';
+}
+// données de ce téléphone, à enregistrer en fichier (récupération ; « Importer » de l'écran Données les relit)
+const blocCopies = () => `<details id="synCopies" style="margin:10px 0"><summary>Données de ce téléphone</summary>
+  <p class="hint">Enregistre en fichier ce qui est sur ce téléphone, ou une copie gardée à une connexion précédente.</p>
+  <p><button type="button" data-copie="">Enregistrer les données actuelles</button></p><div id="synListeCopies"></div></details>`;
+function brancherCopies() {
+  const el = dlg.querySelector('#synListeCopies'); if (!el) return;
+  const nom = d => 'ma-cave-' + d.slice(0, 16).replace(/[T:]/g, '-') + '.json';
+  dlg.querySelector('[data-copie=""]').onclick = () => telecharger(nom(new Date().toISOString()), JSON.stringify(etat), 'application/json');
+  idb('readonly', st => st.getAll()).then(l => {
+    el.innerHTML = l.sort((a, b) => a.date < b.date ? 1 : -1).map((c, i) => { let n = '?'; try { n = JSON.parse(c.texte).vins.length; } catch {}
+      return `<p class="row" style="justify-content:space-between;gap:6px;margin:4px 0"><span>${esc(new Date(c.date).toLocaleString('fr-FR'))} · ${n} vin(s) · ${esc(c.motif)}</span>
+        <button type="button" data-ic="${i}">Enregistrer</button></p>`; }).join('');
+    el.querySelectorAll('[data-ic]').forEach(b => b.onclick = () => { const c = l[+b.dataset.ic]; telecharger(nom(c.date), c.texte, 'application/json'); });
+  }).catch(() => {});
+}
 function fenetreCompte() {
   dlg.innerHTML = `<form method="dialog">
     <h2>Cave partagée</h2>
-    <p>Connecté : <b>${esc(utilisateur.email || 'compte d\'essai')}</b>${RACINE && CFG.edition === 'beta' ? ' · cave « ' + esc(RACINE.slice(6)) + ' »' : ''}</p>
+    <p>Compte : <b>${esc(utilisateur.email || 'compte d\'essai')}</b><br>Cave ouverte : <b>${RACINE ? esc((mesCaves.find(x => 'caves/' + x.cave === RACINE)?.nom || 'Ma cave') + ' (' + RACINE.slice(6) + ')') : 'aucune'}</b>
+      <br>Version : <b>${CFG.edition === 'beta' ? 'bêta' : 'réelle'}</b> du ${esc(VERSION)}<br>Dernier échange avec le serveur : <b>${esc(echangeTexte())}</b></p>
     <p>${esc(pastille.textContent)}${derniereErreur ? '<br><span style="color:#b00020">' + esc(derniereErreur) + '</span>' : ''}</p>
+    ${reprise ? `<fieldset id="synReprise"><legend>Vins saisis sur ce téléphone</legend>
+      <p>${reprise} vin(s) saisi(s) sur ce téléphone avant la connexion ne sont pas dans cette cave partagée (« ${esc(RACINE.slice(6))} »).
+      Les ajouter ? Leurs emplacements sont gardés s'ils existent ici et sont libres ; sinon les bouteilles sont « à ranger ».</p>
+      <p class="row" style="justify-content:flex-end;gap:6px"><button type="button" id="synRepriseNon">Ne pas les ajouter</button>
+      <button type="button" class="primary" id="synRepriseOui">Ajouter à la cave</button></p></fieldset>` : ''}
     ${estAdmin() ? `<fieldset id="synDemandes"><legend>Inscriptions à valider</legend>
       ${demandesEnAttente.length ? demandesEnAttente.map(d => `<div style="margin:10px 0"><b>${esc(d.email || d.id)}</b> <span class="hint">${esc((d.date || '').slice(0, 10))}</span>
         <p class="row" style="justify-content:flex-end;gap:6px"><button type="button" data-refuser="${esc(d.id)}">Refuser</button> <button type="button" class="primary" data-valider="${esc(d.id)}">Valider</button></p></div>`).join('')
@@ -4798,6 +5032,7 @@ function fenetreCompte() {
       ${CFG.anonyme ? '' : `<label>Compte de la cave cible (e-mail)<input name="email" type="email" autocomplete="off"></label>
       <label>Mot de passe<input name="mdp" type="password" autocomplete="off"></label>`}
       <p id="synCopieMsg"></p><button type="button" id="synCopier">Copier l'installation</button></fieldset>` : ''}
+    ${blocCopies()}
     <div class="row" style="justify-content:space-between"><button type="button" id="synSortir">Se déconnecter</button><button class="primary" value="ok">Fermer</button></div>
   </form>`;
   dlg.querySelector('#synSortir').onclick = async () => {
@@ -4831,6 +5066,10 @@ function fenetreCompte() {
     catch (e) { msg.textContent = 'Échec : ' + (e.code || e.message); }
     bc.disabled = false;
   };
+  const rOui = dlg.querySelector('#synRepriseOui'), rNon = dlg.querySelector('#synRepriseNon');
+  if (rOui) rOui.onclick = () => { const n = reprendre(true); rOui.closest('fieldset').innerHTML = '<p>' + n + ' vin(s) ajouté(s) à la cave.</p>'; };
+  if (rNon) rNon.onclick = () => { if (confirm('Ne pas les ajouter ? Ils restent enregistrables dans « Données de ce téléphone ».')) { reprendre(false); rNon.closest('fieldset').remove(); } };
+  brancherCopies();
   if (!dlg.open) dlg.showModal();   // redessinée ouverte quand une demande arrive
 }
 
@@ -4869,6 +5108,7 @@ pastille.onclick = () => utilisateur ? fenetreCompte() : fenetreConnexion();
 
 /* ---------- envoi : état local → Firestore ---------- */
 function ecrireLocal() {   // copie de démarrage rapide ; sans les photos si le stockage est plein (Firestore les garde)
+  if (pret && RACINE) ecrireBase();
   try { localStorage.setItem(CLE, JSON.stringify(etat)); return; } catch {}
   try { localStorage.setItem(CLE, JSON.stringify({ ...etat, vins: etat.vins.map(v => ({ ...v, photo: null })) })); } catch (e) { console.warn('copie locale impossible', e); }
 }
@@ -4908,6 +5148,8 @@ function recevoir(nom, snap) {
   });
   else if (snap.exists()) distant['meta/etat'] = snap.data(); else delete distant['meta/etat'];
   attente[nom] = snap.metadata.hasPendingWrites; cache[nom] = snap.metadata.fromCache;
+  nAttente[nom] = snap.docs ? snap.docs.filter(d => d.metadata.hasPendingWrites).length : +snap.metadata.hasPendingWrites;
+  if (!snap.metadata.fromCache) localStorage.setItem('maCave.echange.' + RACINE, String(Date.now()));
   etatSyn = { attente: Object.values(attente).some(Boolean), cache: Object.values(cache).some(Boolean) };
   if (!snap.metadata.hasPendingWrites && !snap.metadata.fromCache) derniereErreur = '';
   majPastille();
@@ -4933,17 +5175,22 @@ function appliquer() {
   const avant = canon(etat);
   if (!pret) {
     const drap = localStorage.getItem(DRAPEAU), cible = utilisateur.uid + '@' + RACINE, vide = !Object.keys(distant).length;
+    const memeCave = !!drap && drap.split('@')[1] === RACINE;   // l'état local est celui de cette cave (quel que soit le compte)
+    garderCopie(memeCave ? 'connexion' : 'avant une autre cave');
+    if (drap && !memeCave) try { localStorage.setItem('maCave.avantSynchro', JSON.stringify(etat)); } catch {}
     // bêta et version des parents sur le même domaine partagent le localStorage : une cave venue d'une autre racine n'est jamais envoyée ici
-    if (drap && drap.split('@')[1] !== RACINE) { etat.vins = []; etat.mouvements = []; etat.rayonnages = []; etat.salles = []; etat.prelevement = []; etat.textures = {}; etat.inventaire = { debut: null, faites: {} }; migrer(etat); }
-    if (drap !== cible && vide && etatSyn.cache) return;   // retour à une cave déjà vue, absente du cache : on attend le serveur (rien n'est envoyé)
-    if (drap !== cible && vide) {   // première connexion et cave en ligne vide : on envoie la cave de l'appareil
+    if (drap && !memeCave) { etat.vins = []; etat.mouvements = []; etat.rayonnages = []; etat.salles = []; etat.prelevement = []; etat.textures = {}; etat.inventaire = { debut: null, faites: {} }; migrer(etat); }
+    if (!memeCave && vide && etatSyn.cache) return;   // retour à une cave déjà vue, absente du cache : on attend le serveur (rien n'est envoyé)
+    if (!memeCave && vide) {   // première connexion et cave en ligne vide : on envoie la cave de l'appareil
       base = {}; baseC = {}; pret = true; localStorage.setItem(DRAPEAU, cible); pousser(); voile.remove(); return;
     }
-    if (drap === cible && avant !== lancementC) {   // appareil connu, changé avant d'être prêt : on envoie ces changements par rapport au lancement
-      base = enDocs(JSON.parse(lancementC)); baseC = {}; pret = true; pousser(); ecrireLocal(); voile.remove();
+    if (memeCave) {   // saisies jamais confiées à Firestore (déconnecté, hors ligne avant d'être prêt…) : envoyées par rapport à la base gardée
+      let gardee = null; try { gardee = JSON.parse(localStorage.getItem(cleBase())); } catch {}
+      base = gardee ? restaurer(gardee, enDocs(etat)) : baseSansMemoire(); baseC = {};
+      pret = true; localStorage.setItem(DRAPEAU, cible); pousser(); ecrireLocal(); voile.remove();
       setTimeout(appliquer, 300); return;   // puis on reprend ce que le cache apporte (Firestore a déjà vu ces écritures)
     }
-    if (drap !== cible && etat.vins.length) try { localStorage.setItem('maCave.avantSynchro', JSON.stringify(etat)); } catch {}
+    if (!drap && etat.vins.length) try { localStorage.setItem('maCave.avantSynchro', JSON.stringify(etat)); } catch {}
     localStorage.setItem(DRAPEAU, cible);
   }
   localStorage.setItem('maCave.vu.' + utilisateur.uid + '@' + RACINE, '1');
@@ -4959,11 +5206,61 @@ function appliquer() {
   for (const k in r) if (!LISTES.includes(k)) etat[k] = r[k];
   base = copie(distant); baseC = {};
   migrer(etat);
+  clearTimeout(minuterieRec);   // réparation des conflits quand l'état du serveur ne bouge plus depuis 3 s (un vin et ses mouvements arrivent séparément)
+  minuterieRec = setTimeout(() => {
+    if (etatSyn.attente || etatSyn.cache || !reconcilier()) return;
+    pousser(); ecrireLocal(); try { rendre(); majBadge(); } catch (e) { console.warn(e); }
+  }, 3000);
   const premier = !pret; pret = true;
   pousser();   // les valeurs par défaut ajoutées par migrer() (ou par une version plus récente de l'appli) partent aussi
   ecrireLocal();
   if (premier) voile.remove();
   if (premier || canon(etat) !== avant) { try { rendre(); majBadge(); } catch (e) { console.warn(e); } }
+  reprise = aReprendre()?.vins.length || 0; majPastille();
+}
+
+/* Conflits entre appareils restés hors ligne (Félix, 28/12/2026 : deux téléphones sur le même compte), réparés à la réception d'un état
+   venu du serveur et sans écriture en attente : tous les appareils voient le même état, font la même réparation, et les écritures
+   (arrayRemove/arrayUnion, suppression, valeur absolue) se répètent sans effet. Deux cas :
+   - deux bouteilles au même emplacement (chacun a rangé dans la même case : le rangement prend la première place libre) :
+     le vin au plus petit id garde la place, l'autre prend la première place libre de la case, sinon redevient « à ranger » ;
+   - la même bouteille sortie sur les deux appareils : quantité trop basse (moins que les bouteilles rangées) ou négative.
+     Elle remonte au nombre de bouteilles rangées (0 au moins), et les sorties en double (même vin, même jour, même motif) sont retirées
+     de l'historique, celles sans note ni commentaire d'abord.
+   raccourci : une sortie en double d'une bouteille NON rangée ne se voit que si la quantité devient négative. */
+let minuterieRec = null;
+function reconcilier() {
+  const avant = canon(etat), prises = new Map();   // case|pos → [{ v, p }]
+  for (const v of etat.vins) for (const p of v.positions || []) {
+    const k = ck(p.ray, p.face, p.col, p.niv) + '|' + p.pos; if (!prises.has(k)) prises.set(k, []); prises.get(k).push({ v, p });
+  }
+  const occ = new Set(prises.keys());
+  for (const k of [...prises.keys()].sort()) {
+    const l = prises.get(k); if (l.length < 2) continue;
+    l.sort((a, b) => a.v.id < b.v.id ? -1 : a.v.id > b.v.id ? 1 : 0);
+    for (const { v, p } of l.slice(1)) {
+      const r = rayById(p.ray), n = r ? capa(cfgCase(r, p.face, p.col, p.niv)) : 0, c = ck(p.ray, p.face, p.col, p.niv);
+      let libre = -1; for (let i = 0; i < n; i++) if (!occ.has(c + '|' + i)) { libre = i; break; }
+      v.positions = v.positions.filter(x => x !== p);
+      if (libre >= 0) { v.positions.push({ ...p, pos: libre }); occ.add(c + '|' + libre); }
+    }
+  }
+  for (const v of etat.vins) {
+    const nq = Math.max(0, v.positions.length);
+    if (typeof v.quantite !== 'number' || v.quantite >= nq) continue;
+    let d = nq - v.quantite; v.quantite = nq;
+    const bv = base['vins/' + v.id]; if (bv) { bv.quantite = nq; delete baseC['vins/' + v.id]; }   // valeur absolue, jamais un increment répété
+    F.updateDoc(F.doc(db, RACINE + '/vins/' + v.id), { quantite: nq }).catch(e => console.warn('réparation de quantité', e));
+    const plein = m => !!(m.note || m.commentaire || m.occasion || m.plat);
+    const groupes = {};
+    etat.mouvements.filter(m => m.vin === v.id && m.type === 'sortie').forEach(m => (groupes[m.date + '|' + m.motif] ||= []).push(m));
+    const doublons = Object.values(groupes).filter(g => g.length > 1)
+      .flatMap(g => g.sort((a, b) => plein(a) - plein(b) || (a.id < b.id ? 1 : -1)).slice(0, g.length - 1))
+      .sort((a, b) => plein(a) - plein(b) || (a.id < b.id ? 1 : -1));
+    const retirer = new Set(doublons.slice(0, d));
+    if (retirer.size) etat.mouvements = etat.mouvements.filter(m => !retirer.has(m));
+  }
+  return canon(etat) !== avant;
 }
 
 /* ---------- démarrage ---------- */
@@ -4984,11 +5281,19 @@ if (reset) { const ancien = reset.onclick; reset.onclick = e => { ancien.call(re
     // connexion gardée sur l'appareil : localStorage d'abord (fiable dans l'appli installée sur iPhone, où IndexedDB perdait la session),
     // IndexedDB ensuite pour reprendre les sessions déjà ouvertes ; sans popupRedirectResolver (pas d'iframe firebaseapp.com, inutile ici)
     auth = au.initializeAuth(appli, { persistence: [au.browserLocalPersistence, au.indexedDBLocalPersistence] });
-    window.synchroCave = { horsLigne: b => b ? fs.disableNetwork(db) : fs.enableNetwork(db), attendre: () => fs.waitForPendingWrites(db), etat: () => ({ pret, ...etatSyn, derniereErreur }) };   // pour les tests et le dépannage
-  } catch (e) { console.warn('Firebase indisponible', e); pastille.textContent = '⚠️ Synchro indisponible'; return; }
+    // retour au premier plan ou du réseau : connexion Firestore refaite tout de suite (iOS laisse une connexion morte), donc envoi immédiat,
+    // et « À jour » seulement après une vraie réponse du serveur
+    let coupe = false;
+    const relancer = () => { if (!document.hidden && navigator.onLine && !coupe) fs.disableNetwork(db).then(() => fs.enableNetwork(db)).catch(() => {}); };
+    document.addEventListener('visibilitychange', relancer); addEventListener('online', relancer);
+    window.synchroCave = { horsLigne: b => (coupe = b) ? fs.disableNetwork(db) : fs.enableNetwork(db), attendre: () => fs.waitForPendingWrites(db), etat: () => ({ pret, ...etatSyn, derniereErreur }) };   // pour les tests et le dépannage
+  } catch (e) {
+    console.warn('Firebase indisponible', e); pastille.textContent = '⚠️ Synchro indisponible';
+    bandeau.textContent = '⚠️ Synchro indisponible : ce que vous saisissez reste sur ce téléphone. Relancez l\'appli avec du réseau.'; bandeau.hidden = false; return;
+  }
   let premiere = true;
   F.onAuthStateChanged(auth, async u => {
-    utilisateur = u; majPastille();
+    utilisateur = u; authConnue = true; majPastille();
     if (!u) {
       if (CFG.anonyme) { F.signInAnonymously(auth).catch(e => console.warn(e)); return; }   // essais uniquement
       if (premiere) (noticeOuverte || Promise.resolve()).then(() => fenetreConnexion());   // après la notice d'installation, s'il y en a une
