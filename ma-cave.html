@@ -538,6 +538,9 @@ addEventListener('error', function (e) { var t = e.target;
   #accueil b { display: block; font: 400 52px/1 var(--serif); margin: 8px 0 14px; color: var(--ink); }
   #accueil b em { color: var(--or); }
   #accueil button { align-self: flex-start; }
+  #preparee { margin: 0 0 14px; padding: 20px 22px; border-radius: 20px; border: 1px solid var(--or); background: rgba(28,18,16,.88); color: var(--ink); text-align: center; }
+  #preparee h2 { margin: 0 0 6px; } #preparee p { margin: 0 0 14px; } #preparee button { min-height: 48px; padding: 0 22px; font-size: 17px; } #prepMsg:empty { display: none; } #preparee #prepMsg { margin: 12px 0 0; }
+  body.cave3d #preparee { position: fixed; z-index: 35; left: 16px; right: 16px; top: 50%; transform: translateY(-50%); margin: 0; }
   #aboire .etagere { padding: 18px 10px 14px; overflow-x: auto; scrollbar-width: none; }
   #aboire .rangee { display: flex; gap: 6px; min-width: min-content; padding-top: 4px;   /* l'étagère de verre passe sous les bouteilles (144 px) */
     background: linear-gradient(rgba(255,240,215,.55), rgba(255,240,215,.55)) 0 148px / 100% 1px no-repeat, linear-gradient(rgba(255,255,255,.22), rgba(255,255,255,.03)) 0 149px / 100% 10px no-repeat; }
@@ -658,6 +661,7 @@ addEventListener('error', function (e) { var t = e.target;
 
 <main>
   <!-- TABLEAU DE BORD -->
+  <div id="preparee" hidden></div>
   <section id="v-dash" class="on">
     <div id="accueil"></div>
     <div class="grid" id="kpis"></div>
@@ -1359,7 +1363,7 @@ function reprendreEcran(o) {
   const k = o.cam; if (k && typeof ctl !== 'undefined' && ctl.target && [...(k.t || []), k.r, k.th, k.ph].every(Number.isFinite)) { ctl.target.fromArray(k.t); Object.assign(ctl, { r: k.r, th: k.th, ph: k.ph, goal: null }); G3.sale = true; }
   if (o.fiche && vinById(o.fiche)) voirFiche(o.fiche);
 }
-function rendre() { ({ dash: rDash, vins: rVins, cave: rCave, implant: rCave, pick: rPick, inv: rInv, accords: rAccords, histo: rHisto, data: rData })[vue](); }
+function rendre() { rPreparee(); ({ dash: rDash, vins: rVins, cave: rCave, implant: rCave, pick: rPick, inv: rInv, accords: rAccords, histo: rHisto, data: rData })[vue](); }
 function majBadge() { const n = etat.prelevement.reduce((s, x) => s + x.qte, 0); document.querySelectorAll('.badge-pick, #badgePick').forEach(b => { b.hidden = !n; b.textContent = n; }); }
 
 /* ---------- relevé des prix à la demande (Félix, 20/12/2026 : « je veux un bouton qui lance un scan des prix ») ----------
@@ -2441,12 +2445,31 @@ function resumeConsult(el, occ) {   // ma cave : état de la pièce ou du rayonn
 let filtreCave = { liste: 'ray', occ: 'occupes', coul: '', ph: '' };
 const pl = (n, mot, mots = mot + 's') => `${n.toLocaleString('fr-FR')} ${n > 1 ? mots : mot}`;
 const codeRay = r => r.faces > 1 && r.codeB ? `${r.code} / ${r.codeB}` : r.code;   // un dos à dos à deux codes se lit sous ses deux noms, comme dans la 3D
-async function chargerModele(i) {   // fichier préparé par Félix ; seulement dans une cave sans rayonnage ni vin, donc rien à écraser
-  const f = i.files[0]; if (!f) return; let d;
-  try { d = JSON.parse(await f.text()); if (d.modele !== 'ma-cave' || !d.salles?.length || !Array.isArray(d.rayonnages)) throw 0; } catch { i.value = ''; return alert('Ce fichier n\'est pas un modèle de cave.'); }
-  if (etat.rayonnages.length || etat.vins.length) { i.value = ''; return alert('Cette cave contient déjà des rayonnages ou des vins : le modèle n\'a pas été chargé.'); }
+// Cave préparée (Félix, 31/12/2026 : « qu'il n'ait qu'à mettre "charger la cave préparée" […] c'est un one shot ») :
+// supports.js pose window.cavePreparee = { nom, lire } sur une cave à soi, sans vin ni rayonnage, pour laquelle Félix a déposé un modèle.
+// lire() relit le serveur et échoue (« hors-ligne », « non-vide ») : tant qu'elle n'a pas tout rendu, rien n'est touché ici.
+function rPreparee() {
+  const el = $('#preparee'), on = !!window.cavePreparee && (vue === 'dash' || vue === 'cave');
+  el.hidden = !on; if (!on || el.innerHTML) return;
+  el.innerHTML = `<h2>Votre cave est prête</h2><p>Les rayonnages sont déjà installés, il ne reste qu\'à y ranger vos bouteilles.</p>
+    <button class="primary" id="chargerPrep">Charger la cave préparée</button><p id="prepMsg" role="status"></p>`;
+  $('#chargerPrep').onclick = async e => {
+    const b = e.target, msg = $('#prepMsg'); b.disabled = true; msg.textContent = 'Chargement…';
+    try { poserModele(await window.cavePreparee.lire()); }
+    catch (x) {
+      console.warn('cave préparée', x);
+      msg.textContent = x.message === 'non-vide' ? 'Cette cave contient déjà des vins ou des rayonnages : rien n\'a été changé.'
+        : x.message === 'hors-ligne' || /unavailable/.test(x.code) ? 'Pas de réseau : rien n\'a été chargé. Réessayez une fois connecté.' : 'Le chargement n\'a pas abouti : rien n\'a été changé. Réessayez.';
+    }
+    b.disabled = false;
+  };
+}
+function poserModele(d) {
+  if (d?.modele !== 'ma-cave' || !d.salles?.length || !d.rayonnages?.length) throw Error('modèle illisible');
+  if (etat.rayonnages.length || etat.vins.length) throw Error('non-vide');
   etat.salles = d.salles; etat.rayonnages = d.rayonnages; etat.textures = { ...etat.textures, ...(d.textures || {}) }; etat.reglages = { ...etat.reglages, ...(d.reglages || {}) };
-  salleSel = etat.salles[0].id; raySel = rayOuvert = compSel = null; sauver(); rCave();
+  etat.prepareeFaite = true; window.cavePreparee = null;   // synchronisé : plus jamais proposé, sur aucun appareil
+  salleSel = etat.salles[0].id; raySel = rayOuvert = compSel = null; sauver(); aller('cave');
 }
 function vueCave(el, s) {
   const F = filtreCave, rs = etat.rayonnages.filter(x => x.salle === s.id && x.style !== 'tonneau');
@@ -2466,7 +2489,7 @@ function vueCave(el, s) {
         return `<button class="lc-ligne" data-ouvrir="${r.id}"><b class="code">${esc(codeRay(r))}</b>
           <span class="lc-t"><span>${r.style === 'caisse' ? pl(r.niveaux, 'caisse') : esc(STYLES[r.style]?.nom || '')}</span>${coul.length ? `<span>${coul.map(k => dot(k)).join('')}</span>` : ''}</span>
           <span class="lc-n">${o ? `${pl(o, 'bouteille')}` : 'vide'}<i class="lc-barre"><i style="width:${c ? Math.max(o ? 4 : 0, Math.round(o / c * 100)) : 0}%"></i></i></span></button>`; }).join('')
-        || `<p class="muted">${rs.length ? 'Aucun rayonnage dans ce filtre.' : 'Aucun rayonnage : créez-les avec la roue crantée, en haut à droite (Construction de la cave).'}</p>${rs.length ? '' : '<label class="btn">Charger un modèle de cave<input type="file" accept=".json,application/json" onchange="chargerModele(this)" hidden></label>'}`}</div>`;
+        || `<p class="muted">${rs.length ? 'Aucun rayonnage dans ce filtre.' : 'Aucun rayonnage : créez-les avec la roue crantée, en haut à droite (Construction de la cave).'}</p>`}</div>`;
   } else {
     const couls = [...new Set(vins.map(x => x.v.couleur))], phs = [...new Set(vins.map(x => phase(x.v)))].filter(p => PHASES[p]);
     const liste = vins.filter(x => (!F.coul || x.v.couleur === F.coul) && (!F.ph || phase(x.v) === F.ph)).sort((a, b) => b.pos.length - a.pos.length);
@@ -4695,7 +4718,7 @@ if (document.getElementById('etqIn')) (() => {
 })();
 </script>
 <script>
-window.CAVE_VERSION = "2026-12-31 17:37";
+window.CAVE_VERSION = "2027-01-01 17:57";
 window.CAVE_SYNCHRO = {"firebase": {"apiKey": "AIzaSyD_3N9PTEdFePI44wfZyBatm1xNZnUQH18", "authDomain": "ma-cave-famille.firebaseapp.com", "projectId": "ma-cave-famille", "storageBucket": "ma-cave-famille.firebasestorage.app", "messagingSenderId": "164398651564", "appId": "1:164398651564:web:db3f86721a6ae087b8e709"}};
 /* =====================================================================
    SUPPORTS (greffé en dernier par supports.py) : appli installable, hors ligne, synchronisation Firebase.
@@ -4877,7 +4900,7 @@ let cavesNouvelle = '';   // nom de la cave qui vient d'être ajoutée (message 
    D'ici là, l'appli marche seule sur l'appareil, et s'ouvre toute seule sur la cave dès la validation.
    Essais : CFG.demandes, CFG.invitations, CFG.inscrits (« essai/inscrits »), CFG.admin (« beta » par défaut) ; un compte anonyme d'essai
    prend l'adresse de localStorage['maCave.mailEssai'] et n'a pas de confirmation. */
-const DEMANDES = () => CFG.demandes || 'demandes', INVITATIONS = () => CFG.invitations || 'invitations', FICHES = () => CFG.comptes || 'comptes';
+const DEMANDES = () => CFG.demandes || 'demandes', INVITATIONS = () => CFG.invitations || 'invitations', FICHES = () => CFG.comptes || 'comptes', PREPAREES = () => CFG.preparees || 'preparees';
 const caveInscrit = uid => (CFG.inscrits ? CFG.inscrits + '/' : '') + uid;
 const estAdmin = () => RACINE === 'caves/' + (CFG.admin || 'beta') && caveAMoi();   // un invité dans la cave beta n'administre rien
 const mailDe = u => ((u.isAnonymous && CFG.anonyme ? localStorage.getItem('maCave.mailEssai') : u.email) || '').trim().toLowerCase();
@@ -4933,9 +4956,43 @@ function suivreDemandes() {
     if (dlg.open && dlg.querySelector('#synDemandes')) fenetreCompte();
   }, e => console.warn('demandes illisibles', e.code)));
 }
-async function decider(id, valider) {   // valider : une cave neuve et vide, à son nom (un foyer à plusieurs passe par les invitations)
+/* Cave préparée (Félix, 31/12/2026 : son frère n'a qu'un bouton à toucher, aucun fichier) : Félix choisit le fichier du modèle en validant l'inscription,
+   ou plus tard avec l'adresse du compte ; il part dans preparees/<adresse> = { nom, date, json }, lisible par ce compte une fois validé et par Félix
+   seulement (jamais dans le dépôt public).
+   Sur sa propre cave sans vin ni rayonnage, window.cavePreparee = { nom, lire } fait apparaître « Charger la cave préparée » (onglets.py). */
+async function lireModele(f) {   // contrôle du fichier avant l'envoi : { nom, date, json }
+  const json = await f.text(); let d; try { d = JSON.parse(json); } catch {}
+  if (d?.modele !== 'ma-cave' || !d.salles?.length || !d.rayonnages?.length) throw Error('ce fichier n\'est pas un modèle de cave');
+  if (new Blob([json]).size > 900000) throw Error('fichier trop lourd (900 Ko au plus)');   // un document Firestore : 1 Mo
+  return { nom: String(d.nom || 'Cave préparée'), date: new Date().toISOString(), json };
+}
+async function lirePreparee() {   // relit tout sur le serveur : un autre appareil a pu remplir la cave. Erreurs : 'hors-ligne', 'non-vide', 'absente'
+  const srv = Promise.all([F.getDocFromServer(F.doc(db, PREPAREES() + '/' + mailDe(utilisateur))),
+    ...['vins', 'rayonnages'].map(c => F.getDocsFromServer(F.query(F.collection(db, RACINE + '/' + c), F.limit(1))))]);
+  srv.catch(() => {});
+  let r; try { r = await Promise.race([navigator.onLine ? srv : Promise.reject(Error()), new Promise((_, ko) => setTimeout(ko, 30000))]); }
+  catch (e) { if (/permission/.test(e?.code)) throw e; throw Error('hors-ligne'); }
+  if (!r[0].exists()) throw Error('absente');
+  if (r[1].size || r[2].size || etat.vins.length || etat.rayonnages.length) throw Error('non-vide');
+  return JSON.parse(r[0].data().json);
+}
+let preparee;   // undefined : pas encore cherchée ; null : aucune
+window.cavePreparee = null;
+function majPreparee() {
+  const vide = pret && caveAMoi() && !etat.vins.length && !etat.rayonnages.length && !etat.prepareeFaite;   // prepareeFaite : posé au chargement (onglets.py), le bouton ne revient pas si la cave est vidée un jour
+  if (vide && preparee === undefined && mailDe(utilisateur)) {
+    preparee = null;
+    F.getDoc(F.doc(db, PREPAREES() + '/' + mailDe(utilisateur))).then(s => {
+      if (s.exists()) { preparee = { nom: s.data().nom, lire: lirePreparee }; majPreparee(); }
+      else if (s.metadata.fromCache) preparee = undefined;
+    }).catch(e => { if (!/permission/.test(e.code)) preparee = undefined; console.warn('cave préparée non lue', e.code); });   // hors ligne : cherchée de nouveau à la réception suivante
+  }
+  const v = vide ? preparee || null : null;
+  if (v !== window.cavePreparee) { window.cavePreparee = v; try { rendre(); } catch (e) { console.warn(e); } }
+}
+async function decider(id, valider, modele) {   // valider : une cave neuve et vide, à son nom (un foyer à plusieurs passe par les invitations) ; modele : sa cave préparée
   const b = F.writeBatch(db), dem = F.doc(db, DEMANDES() + '/' + id), d = demandesEnAttente.find(x => x.id === id);
-  if (valider) { b.set(F.doc(db, FICHES() + '/' + id), { cave: caveInscrit(id), email: d?.email || '' }); b.delete(dem); }
+  if (valider) { b.set(F.doc(db, FICHES() + '/' + id), { cave: caveInscrit(id), email: d?.email || '' }); if (modele) b.set(F.doc(db, PREPAREES() + '/' + d.email), modele); b.delete(dem); }
   else b.update(dem, { refusee: true });
   await b.commit();
 }
@@ -5051,7 +5108,7 @@ function ecarts(b, c, chemin, maj, ajouts, F) {
 const css = document.createElement('style');
 css.textContent = `
   #synPastille { margin-left: auto; background: rgba(122,31,61,.07); color: var(--accent, #7a1f3d); border: 0; border-radius: 99px; padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer; }
-  #synVoile { position: fixed; inset: 0; background: rgba(250,247,245,.92); display: flex; align-items: center; justify-content: center; z-index: 50; font-size: 17px; color: var(--accent); }
+  #synVoile { position: fixed; inset: 0; background: rgba(20,12,10,.9); display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 28px; z-index: 50; font-size: 17px; color: var(--ink); }
   #dlgCompte { width: min(420px, 94vw); } #dlgCompte label { display: block; margin: 10px 0; } #dlgCompte input { width: 100%; }
   #synErr { color: #b00020; min-height: 1.2em; }
   /* Ma cave en 3D plein écran (téléphone) : le bas est à la feuille et à la barre ; le bandeau passe en haut, sur une ligne, à gauche des icônes */
@@ -5185,8 +5242,12 @@ function fenetreCompte() {
       <button type="button" class="primary" id="synRepriseOui">Ajouter à la cave</button></p></fieldset>` : ''}
     ${estAdmin() ? `<fieldset id="synDemandes"><legend>Inscriptions à valider</legend>
       ${demandesEnAttente.length ? demandesEnAttente.map(d => `<div style="margin:10px 0"><b>${esc(d.email || d.id)}</b> <span class="hint">${esc((d.date || '').slice(0, 10))}</span>
-        <p class="row" style="justify-content:flex-end;gap:6px"><button type="button" data-refuser="${esc(d.id)}">Refuser</button> <button type="button" class="primary" data-valider="${esc(d.id)}">Valider</button></p></div>`).join('')
+        <p class="row" style="justify-content:flex-end;gap:6px"><button type="button" data-refuser="${esc(d.id)}">Refuser</button> <button type="button" class="primary" data-valider="${esc(d.id)}">Valider</button></p>
+        <p class="row" style="justify-content:flex-end"><label class="btn">Valider avec une cave préparée…<input type="file" accept=".json,application/json" data-preparee="${esc(d.id)}" hidden></label></p></div>`).join('')
         : '<p class="hint">Aucune demande.</p>'}
+      <details><summary>Préparer la cave d'un compte déjà validé</summary>
+        <label>Adresse e-mail du compte <input name="mailPreparee" type="email" autocomplete="off" autocapitalize="none"></label>
+        <p class="row" style="justify-content:flex-end"><label class="btn">Choisir le fichier…<input type="file" accept=".json,application/json" data-preparee="" hidden></label></p></details>
       <p class="hint">Valider ouvre à la personne une cave neuve et vide. Une personne invitée par un membre d'une cave n'apparaît pas ici : elle la rejoint seule.</p></fieldset>` : ''}
     ${mesCaves.length > 1 ? `<fieldset id="synCaves"><legend>Mes caves</legend>
       ${mesCaves.map(x => `<p class="row" style="justify-content:space-between;gap:6px;margin:6px 0"><span>${esc(x.nom)}</span>${'caves/' + x.cave === RACINE
@@ -5221,6 +5282,17 @@ function fenetreCompte() {
     if (b.dataset.refuser && !confirm('Refuser l\'inscription de ' + (d?.email || id) + ' ?')) return;
     b.disabled = true; b.textContent = '…';
     try { await decider(id, !!b.dataset.valider); } catch (e) { b.textContent = 'Échec (' + e.code + ')'; }
+  });
+  dlg.querySelectorAll('[data-preparee]').forEach(i => i.onchange = async () => {
+    const id = i.dataset.preparee, f = i.files[0]; if (!f) return;
+    try {
+      const mail = (id ? demandesEnAttente.find(x => x.id === id)?.email || '' : dlg.querySelector('[name=mailPreparee]').value).trim().toLowerCase();
+      if (!/^[^@\s/]+@[^@\s/]+\.[^@\s/]+$/.test(mail)) throw Error('adresse e-mail absente ou incorrecte');
+      const m = await lireModele(f), dem = demandesEnAttente.find(x => x.id === id || x.email === mail);   // une demande en attente à cette adresse est validée du même geste
+      if (!confirm(`${dem ? 'Valider ' + mail + ' et lui préparer' : 'Préparer pour ' + mail} « ${m.nom} » ?`)) return;
+      if (dem) await decider(dem.id, true, m); else await F.setDoc(F.doc(db, PREPAREES() + '/' + mail), m);
+      alert(`C'est fait : « ${m.nom} » attend ${mail}, qui n'aura qu'à toucher « Charger la cave préparée » dans sa cave vide.`);
+    } catch (e) { alert('Rien n\'a été envoyé : ' + (e.code || e.message) + '.'); } finally { i.value = ''; }
   });
   const binv = dlg.querySelector('#synInviter');
   if (binv) binv.onclick = async () => {
@@ -5295,13 +5367,21 @@ function pousser() {
   const cur = enDocs(etat);
   // créations et modifications d'abord, suppressions ensuite : un autre appareil ne voit jamais d'état intermédiaire vide
   // (sinon « Effacer » montrait un instant une cave sans pièce, et migrer() là-bas en recréait une)
-  for (const p of new Set([...Object.keys(cur), ...Object.keys(base)])) {
+  // cave préparée qu'on vient de charger : images d'abord (invisibles seules), puis pièce et rayonnages en un seul lot. Appli fermée ou réseau
+  // coupé en route : les autres appareils voient la cave vide ou entière, jamais à moitié (31/12/2026 : 2 pièces, 15 rayonnages sur 16)
+  const unLot = etat.prepareeFaite && !etat.vins.length && !base['meta/etat']?.prepareeFaite ? F.writeBatch(db) : null, tx = p => p.startsWith('textures/');
+  const envoyer = (lot, p) => lot.commit().catch(e => {   // ex. vin supprimé sur un autre appareil puis modifié ici : la suppression l'emporte
+    console.warn('synchro refusée', p, e);
+    if (e.code !== 'not-found') { derniereErreur = 'Envoi refusé (' + e.code + ')'; majPastille(); }
+  });
+  let cles = [...new Set([...Object.keys(cur), ...Object.keys(base)])]; if (unLot) cles = [...cles.filter(tx), ...cles.filter(p => !tx(p))];
+  for (const p of cles) {
     const cc = canon(cur[p]);
     if ((baseC[p] ??= canon(base[p])) === cc) continue;
     const b = base[p], c = cc === undefined ? undefined : JSON.parse(cc);
     if (c === undefined) { delete base[p]; delete baseC[p]; } else { base[p] = c; baseC[p] = cc; }
     if (cc && cc.length > 1000000) { derniereErreur = 'Une image est trop lourde pour être partagée (plus de 1 Mo) : elle reste sur cet appareil.'; majPastille(); continue; }
-    const ref = F.doc(db, RACINE + '/' + p), lot = F.writeBatch(db);   // un lot par document : un refus n'emporte pas les autres
+    const ref = F.doc(db, RACINE + '/' + p), lot = unLot && !tx(p) ? unLot : F.writeBatch(db);   // un lot par document : un refus n'emporte pas les autres
     if (!c) lot.delete(ref);
     else if (!b) lot.set(ref, c);
     else {
@@ -5309,10 +5389,11 @@ function pousser() {
       ecarts(b, c, [], maj, ajouts, F);
       for (const ops of [maj, ajouts]) if (ops.length) lot.update(ref, ...ops.flatMap(([ch, v]) => [new F.FieldPath(...ch), v]));
     }
-    lot.commit().catch(e => {   // ex. vin supprimé sur un autre appareil puis modifié ici : la suppression l'emporte
-      console.warn('synchro refusée', p, e);
-      if (e.code !== 'not-found') { derniereErreur = 'Envoi refusé (' + e.code + ')'; majPastille(); }
-    });
+    if (lot !== unLot) envoyer(lot, p);
+  }
+  if (unLot) {   // rien ne se saisit avant la fin de l'envoi : fermée dans les premières secondes, l'appli oublierait la cave et ce qu'on y aurait rangé
+    voile.textContent = 'Installation de votre cave… Gardez l\'appli ouverte.'; document.body.appendChild(voile);
+    Promise.race([envoyer(unLot, 'cave préparée'), new Promise(ok => setTimeout(ok, 30000))]).then(() => voile.remove());
   }
 }
 
@@ -5359,7 +5440,7 @@ function appliquer() {
     if (drap && !memeCave) { etat.vins = []; etat.mouvements = []; etat.rayonnages = []; etat.salles = []; etat.prelevement = []; etat.textures = {}; etat.inventaire = { debut: null, faites: {} }; migrer(etat); }
     if (!memeCave && vide && etatSyn.cache) return;   // retour à une cave déjà vue, absente du cache : on attend le serveur (rien n'est envoyé)
     if (!memeCave && vide) {   // première connexion et cave en ligne vide : on envoie la cave de l'appareil
-      base = {}; baseC = {}; pret = true; localStorage.setItem(DRAPEAU, cible); pousser(); voile.remove(); return;
+      base = {}; baseC = {}; pret = true; localStorage.setItem(DRAPEAU, cible); pousser(); voile.remove(); majPreparee(); return;
     }
     if (memeCave) {   // saisies jamais confiées à Firestore (déconnecté, hors ligne avant d'être prêt…) : envoyées par rapport à la base gardée
       let gardee = null; try { gardee = JSON.parse(localStorage.getItem(cleBase())); } catch {}
@@ -5393,7 +5474,7 @@ function appliquer() {
   ecrireLocal();
   if (premier) voile.remove();
   if (premier || canon(etat) !== avant) { try { rendre(); majBadge(); } catch (e) { console.warn(e); } }
-  reprise = aReprendre()?.vins.length || 0; majPastille();
+  reprise = aReprendre()?.vins.length || 0; majPastille(); majPreparee();
 }
 
 /* Conflits entre appareils restés hors ligne (Félix, 28/12/2026 : deux téléphones sur le même compte), réparés à la réception d'un état
